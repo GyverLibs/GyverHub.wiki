@@ -121,10 +121,27 @@ void setBufferSize(uint16_t size);
 ```
 </details>
 
+## Конструктор
 <details>
-<summary>Конструктор</summary>
+<summary>Компоненты</summary>
 
 ```cpp
+```
+</details>
+
+<details>
+<summary>Цвет</summary>
+
+```cpp
+GH_RED      // 0xcb2839
+GH_ORANGE   // 0xd55f30
+GH_YELLOW   // 0xd69d27
+GH_GREEN    // 0x37A93C
+GH_MINT     // 0x25b18f
+GH_AQUA     // 0x2ba1cd
+GH_BLUE     // 0x297bcd
+GH_VIOLET   // 0x825ae7
+GH_PINK     // 0xc8589a
 ```
 </details>
 
@@ -158,23 +175,7 @@ const char* value;  // значение компонента
 ```
 </details>
 
-## Константы
-<details>
-<summary>Цвет</summary>
-
-```cpp
-GH_RED      // 0xcb2839
-GH_ORANGE   // 0xd55f30
-GH_YELLOW   // 0xd69d27
-GH_GREEN    // 0x37A93C
-GH_MINT     // 0x25b18f
-GH_AQUA     // 0x2ba1cd
-GH_BLUE     // 0x297bcd
-GH_VIOLET   // 0x825ae7
-GH_PINK     // 0xc8589a
-```
-</details>
-
+## Типы данных
 <details>
 <summary>Тип данных GHdata_t</summary>
 
