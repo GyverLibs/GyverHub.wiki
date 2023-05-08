@@ -43,8 +43,8 @@ bool tick();                // тикер, вызывать в loop
 void modules.on(GHmodule_t mod);    // включить модуль
 void modules.off(GHmodule_t mod);   // выключить модуль
 bool modules.read(GHmodule_t mod);  // включен ли модуль
-void modules.set(модули);           // настроить модули, разделитель |
 
+void modules.set(модули);           // настроить модули, разделитель |
 // например modules.set(GH_MOD_LOCAL | GH_MOD_DOWNLOAD | GH_MOD_UPLOAD)
 
 // ==================== PIN ===================
