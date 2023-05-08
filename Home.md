@@ -5,11 +5,111 @@
 
 [![Foo](https://img.shields.io/badge/ENGLISH-VERSION-blueviolet.svg?style=flat-square)](https://github-com.translate.goog/GyverLibs/GyverHUB/wiki?_x_tr_sl=ru&_x_tr_tl=en)
 
+Примечание по типам данных:
+- **String** - для краткости под этим типом подразумевается `const String&`
+    - `f("текст в кавычках");`  - строки const char*
+    - `f(F("строка в flash"));` - строки, сохранённые в Flash памяти через F() - `F("строка")`
+    - `String s; f(s);`         - String строки, объявленные выше
+    - `f(String(123) + 456);`   - String строки, объявленные внутри (не рекомендуется)
+- **FSTR** - для краткости под этим типом подразумевается `const __FlashStringHelper*`
+    - `f(F("строка в flash"));` - строки, сохранённые в Flash памяти через F() - `F("строка")`
+
 ## GyverHUB
+<details>
+<summary>Инициализация</summary>
+
+```cpp
+GyverHUB;
+GyverHUB(char* prefix);                                         // + префикс сети
+GyverHUB(char* prefix, char* name);                             // + имя в списке устройств
+GyverHUB(char* prefix, char* name, char* icon);                 // + иконка в списке устройств
+GyverHUB(char* prefix, char* name, char* icon, uint32_t id);    // + вручную задать ID устройства
+// примечание: id нужно обязательно задавать для отличных от ESP платформ (для esp генерируется автоматически)
+```
+</details>
+
 <details>
 <summary>Система</summary>
 
 ```cpp
+// =================== CONFIG ==================
+void config(char* nprefix, char* nname, char* nicon, uint32_t nid); // Аналог конструктора
+void setVersion(FSTR v);    // установить версию прошивки для отображения в Info
+void begin();               // запустить
+void end();                 // остановить
+bool tick();                // тикер, вызывать в loop
+
+// ==================== PIN ===================
+void setPIN(uint32_t npin); // установить пин-код устройства (больше 1000, не может начинаться с 0)
+uint32_t getPIN();          // прочитать пин-код
+
+// =================== BUILD ==================
+void onBuild(f);        // подключить сборщик интерфейса. Функция вида void f()
+void refresh();         // обновить веб-интерфейс. Вызывать внутри обработчика build
+GHbuild getBuild();     // получить свойства текущего билда. Вызывать внутри обработчика build
+
+// ================== STATUS ==================
+void onStatus(f);       // подключить обработчик изменения статуса. Функция вида void f(GHstatus status)
+bool running();         // вернёт true, если система запущена
+bool focused();         // true - интерфейс устройства сейчас открыт на сайте или в приложении
+
+// =================== CLI ===================
+void onCLI(f);          // подключить обработчик входящих сообщений с веб-консоли. Функция вида void f(String& s)
+void print(String s);   // отправить текст в веб-консоль
+void print(String s, uint32_t color);    // + цвет
+
+// =================== SEND ===================
+void sendPush(String text);                     // отправить уведомление
+void sendUpdate(String name, String value);     // отправить update вручную с указанием значения
+
+// отправить update по имени компонента (значение будет прочитано в build)
+// имена можно передать списком через запятую
+void sendUpdate(String name);
+
+// ================== MQTT ==================
+// настроить MQTT (только TCP)
+void setupMQTT(char* host, uint16_t port);
+void setupMQTT(char* host, uint16_t port, char* login, const char* pass);
+void setupMQTT(char* host, uint16_t port, char* login, const char* pass, uint8_t qos, bool retained);
+// для игнорирования login/pass нужно установить 0
+
+void turnOn();      // отправить MQTT LWT команду на включение
+void turnOff();     // отправить MQTT LWT команду на выключение
+
+void sendGetAuto(bool v);       // автоматически отправлять новое состояние на get-топик при изменении через set (умолч. false)
+void sendGet(String name, String value);    // отправить имя-значение на get-топик (MQTT)
+
+// отправить значение по имени компонента на get-топик (MQTT) (значение будет прочитано в build)
+// имена можно передать списком через запятую
+void sendGet(String name);
+
+// ============== MANUAL BUILD ==============
+void onManual(f);       // подключить обработчик запроса при ручном соединении. Функция вида void f(const String& s)
+void parse(char* url, GH_MANUAL);               // парсить команду вида PREFIX/ID/HUB_ID/CMD/NAME=VALUE
+void parse(char* url, char* value, GH_MANUAL);  // парсить команду вида PREFIX/ID/HUB_ID/CMD/NAME, value отдельно
+
+// установить размер буфера строки для сборки интерфейса в режиме MANUAL
+// 0 - интерфейс будет собран и отправлен цельной строкой, иначе пакет будет отправляться частями размером с буфер
+void setBufferSize(uint16_t size);
+```
+</details>
+
+<details>
+<summary>Дефайны настроек</summary>
+
+```cpp
+// Вводятся до подключения библиотеки
+
+#define ATOMIC_FS_UPDATE  // OTA обновление GZIP файлом
+#define GH_ASYNC          // использовать ASYNC библиотеки
+
+// отключение модулей
+#define GH_NO_SERIAL
+#define GH_NO_LOCAL
+#define GH_NO_MQTT
+#define GH_NO_FS
+#define GH_NO_INFO
+#define GH_NO_OTA
 ```
 </details>
 
@@ -17,5 +117,169 @@
 <summary>Конструктор</summary>
 
 ```cpp
+```
+</details>
+
+## Вспомогательные классы
+<details>
+<summary>GHbuild</summary>
+
+```cpp
+GHbuild_t type;     // тип билда
+GHhub hub;          // данные клиента
+GHaction action;    // действие
+```
+</details>
+
+<details>
+<summary>GHhub</summary>
+
+```cpp
+GHconn_t conn;      // тип соединения
+char id[9];         // id клиента
+```
+</details>
+
+<details>
+<summary>GHaction</summary>
+
+```cpp
+GHaction_t type;    // тип действия 
+const char* name;   // имя компонента
+const char* value;  // значение компонента
+```
+</details>
+
+## Константы
+<details>
+<summary>Цвет</summary>
+
+```cpp
+GH_RED      // 0xcb2839
+GH_ORANGE   // 0xd55f30
+GH_YELLOW   // 0xd69d27
+GH_GREEN    // 0x37A93C
+GH_MINT     // 0x25b18f
+GH_AQUA     // 0x2ba1cd
+GH_BLUE     // 0x297bcd
+GH_VIOLET   // 0x825ae7
+GH_PINK     // 0xc8589a
+```
+</details>
+
+<details>
+<summary>Тип данных GHdata_t</summary>
+
+```cpp
+GH_NULL
+
+GH_STR
+GH_CSTR
+
+GH_BOOL
+GH_INT8
+GH_UINT8
+GH_INT16
+GH_UINT16
+GH_INT32
+GH_UINT32
+
+GH_FLOAT
+GH_DOUBLE
+
+GH_COLOR
+GH_FLAGS
+GH_STAMP
+```
+</details>
+
+<details>
+<summary>Тип билда GHbuild_t</summary>
+
+```cpp
+GH_BUILD_NONE       // нет
+GH_BUILD_ACTION     // действие GHaction_t
+GH_BUILD_COUNT      // измерение размера пакета
+GH_BUILD_READ       // чтение значения по имени (get, update)
+GH_BUILD_UI         // сборка интерфейса для отправки
+GH_BUILD_TG         // сборка для Telegram
+```
+</details>
+
+<details>
+<summary>Тип действия GHaction_t</summary>
+
+```cpp
+GH_ACTION_NONE      // нет
+GH_ACTION_SET       // установка значения
+GH_ACTION_PRESS     // кнопка нажата
+GH_ACTION_RELEASE   // кнопка отпущена
+```
+</details>
+
+<details>
+<summary>Тип подключения GHconn_t</summary>
+
+```cpp
+GH_MANUAL
+GH_SERIAL
+GH_WS
+GH_MQTT
+GH_HTTP     // обнаружение HTTP
+GH_SYSTEM   // системное сообщение
+```
+</details>
+
+<details>
+<summary>Статус GHstate_t</summary>
+
+```cpp
+GH_IDLE
+GH_START
+GH_STOP
+
+GH_CONNECTING
+GH_CONNECTED
+GH_DISCONNECTED
+GH_ERROR
+
+GH_UNKNOWN
+GH_DISCOVER_ALL
+GH_DISCOVER
+GH_FOCUS
+GH_UNFOCUS
+
+GH_SET
+GH_CLICK
+GH_CLI
+GH_PING
+
+GH_READ_HOOK
+GH_SET_HOOK
+GH_INFO
+GH_REBOOT
+GH_FSBR
+GH_DELETE
+GH_RENAME
+
+GH_DOWNLOAD
+GH_DOWNLOAD_CHUNK
+GH_DOWNLOAD_ERROR
+GH_DOWNLOAD_ABORTED
+GH_DOWNLOAD_FINISH
+
+GH_UPLOAD
+GH_UPLOAD_CHUNK
+GH_UPLOAD_ERROR
+GH_UPLOAD_ABORTED
+GH_UPLOAD_FINISH
+
+GH_OTA
+GH_OTA_CHUNK
+GH_OTA_ERROR
+GH_OTA_ABORTED
+GH_OTA_FINISH
+
+GH_OTA_URL
 ```
 </details>
