@@ -47,7 +47,7 @@ void modules.unset(uint16_t mods);  // выключить модули
 
 // можно выбрать несколько модулей с разделителем | 
 // modules.set(GH_MOD_LOCAL | GH_MOD_DOWNLOAD | GH_MOD_UPLOAD);
-// modules.clear(GH_MOD_LOCAL | GH_MOD_DOWNLOAD | GH_MOD_UPLOAD);
+// modules.unset(GH_MOD_LOCAL | GH_MOD_DOWNLOAD | GH_MOD_UPLOAD);
 
 bool modules.read(GHmodule_t mod);  // включен ли модуль
 void setAll();      // установить все
@@ -391,5 +391,69 @@ GH_OTA_ABORTED
 GH_OTA_FINISH
 
 GH_OTA_URL
+```
+</details>
+
+
+## API
+<details>
+<summary>MQTT топики</summary>
+
+```cpp
+[MQTT GET]
+PREFIX/hub/ID/get/NAME      VALUE       // get
+PREFIX/hub/ID/status        -           // status
+
+[MQTT HOOK]
+PREFIX/ID/read/NAME         -           // read
+PREFIX/ID/set/NAME          VALUE       // set
+
+[MQTT]
+topic                       payload
+PREFIX                      HUB_ID      // discover all
+PREFIX/ID                   HUB_ID      // discover
+PREFIX/ID/HUB_ID/CMD        -           // command
+PREFIX/ID/HUB_ID/CMD/NAME   -           // command + name
+PREFIX/ID/HUB_ID/CMD/NAME   VALUE       // command + name + value
+```
+</details>
+
+<details>
+<summary>URL команды</summary>
+
+```cpp
+[URL]
+PREFIX                                  // discover all
+PREFIX/ID                               // discover
+PREFIX/ID/HUB_ID/CMD                    // command
+PREFIX/ID/HUB_ID/CMD/NAME               // command + name
+PREFIX/ID/HUB_ID/CMD/NAME=VALUE         // command + name + value
+```
+</details>
+
+<details>
+<summary>Команды</summary>
+
+```cpp
+[CMD]
+focus
+ping
+unfocus
+info
+fsbr
+reboot
+fetch_chunk
+
+[CMD + NAME]
+set
+press
+cli
+delete
+rename
+fetch
+upload
+upload_chunk
+ota
+ota_chunk
 ```
 </details>
