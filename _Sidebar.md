@@ -1,3 +1,0 @@
-- Введение
-  - [Список функций](https://github.com/GyverLibs/GyverPortal/wiki)
-  - [Как это работает]()
