@@ -177,7 +177,7 @@ const char* value;  // значение компонента
 
 ## Типы данных
 <details>
-<summary>Тип данных GHdata_t</summary>
+<summary>GHdata_t (тип переменной)</summary>
 
 ```cpp
 GH_NULL
@@ -203,7 +203,7 @@ GH_STAMP
 </details>
 
 <details>
-<summary>Тип билда GHbuild_t</summary>
+<summary>GHbuild_t (тип билда)</summary>
 
 ```cpp
 GH_BUILD_NONE       // нет
@@ -216,7 +216,7 @@ GH_BUILD_TG         // сборка для Telegram
 </details>
 
 <details>
-<summary>Тип действия GHaction_t</summary>
+<summary>GHaction_t (тип действия)</summary>
 
 ```cpp
 GH_ACTION_NONE      // нет
@@ -227,7 +227,7 @@ GH_ACTION_RELEASE   // кнопка отпущена
 </details>
 
 <details>
-<summary>Тип подключения GHconn_t</summary>
+<summary>GHconn_t (тип подключения)</summary>
 
 ```cpp
 GH_MANUAL
@@ -240,7 +240,7 @@ GH_SYSTEM   // системное сообщение
 </details>
 
 <details>
-<summary>Модули GHmodule_t</summary>
+<summary>GHmodule_t (отключаемые модули)</summary>
 
 ```cpp
 GH_MOD_MANUAL   // использовать MANUAL подключение
@@ -263,7 +263,7 @@ GH_MOD_RENAME   // использовать переименование фай�
 </details>
 
 <details>
-<summary>Статус GHstate_t</summary>
+<summary>GHstate_t (статус системы)</summary>
 
 ```cpp
 GH_IDLE
