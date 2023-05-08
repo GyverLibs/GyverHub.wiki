@@ -25,6 +25,11 @@ GyverHUB(char* prefix, char* name);                             // + имя в �
 GyverHUB(char* prefix, char* name, char* icon);                 // + иконка в списке устройств
 GyverHUB(char* prefix, char* name, char* icon, uint32_t id);    // + вручную задать ID устройства
 // примечание: id нужно обязательно задавать для отличных от ESP платформ (для esp генерируется автоматически)
+
+// иконки Font Awesome v5 Solid, бесплатный пак
+// https://fontawesome.com/v5/cheatsheet/free/solid - список иконок
+// https://fontawesome.com/v5/search?o=r&m=free&s=solid - поиск иконок
+// вставлять САМ СИМВОЛ в "строку", например "" , "" , ""
 ```
 </details>
 
@@ -92,6 +97,10 @@ void sendUpdate(String name);
 void setupMQTT(char* host, uint16_t port);
 void setupMQTT(char* host, uint16_t port, char* login, const char* pass);
 void setupMQTT(char* host, uint16_t port, char* login, const char* pass, uint8_t qos, bool retained);
+
+void setupMQTT(IPAddress ip, uint16_t port);
+void setupMQTT(IPAddress ip, uint16_t port, char* login, const char* pass);
+void setupMQTT(IPAddress ip, uint16_t port, char* login, const char* pass, uint8_t qos, bool retained);
 // для игнорирования login/pass нужно установить 0
 
 void turnOn();      // отправить MQTT LWT команду на включение
@@ -446,7 +455,7 @@ fetch_chunk
 
 [CMD + NAME]
 set
-press
+click
 cli
 delete
 rename
@@ -455,5 +464,6 @@ upload
 upload_chunk
 ota
 ota_chunk
+ota_url
 ```
 </details>
