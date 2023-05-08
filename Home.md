@@ -7,12 +7,12 @@
 
 Примечание по типам данных:
 - **String** - для краткости под этим типом подразумевается `const String&`
-    - `f("текст в кавычках");`  - строки const char*
-    - `f(F("строка в flash"));` - строки, сохранённые в Flash памяти через F() - `F("строка")`
-    - `String s; f(s);`         - String строки, объявленные выше
-    - `f(String(123) + 456);`   - String строки, объявленные внутри (не рекомендуется)
+    - `func("текст в кавычках");`  - строки const char*
+    - `func(F("строка в flash"));` - строки, сохранённые в Flash памяти через F() - `F("строка")`
+    - `String s; func(s);`         - String строки, объявленные выше
+    - `func(String(123) + 456);`   - String строки, объявленные внутри (не рекомендуется)
 - **FSTR** - для краткости под этим типом подразумевается `const __FlashStringHelper*`
-    - `f(F("строка в flash"));` - строки, сохранённые в Flash памяти через F() - `F("строка")`
+    - `func(F("строка в flash"));` - строки, сохранённые в Flash памяти через F() - `F("строка")`
 
 ## GyverHUB
 <details>
@@ -38,6 +38,14 @@ void setVersion(FSTR v);    // установить версию прошивк�
 void begin();               // запустить
 void end();                 // остановить
 bool tick();                // тикер, вызывать в loop
+
+// ================== MODULES =================
+void modules.on(GHmodule_t mod);    // включить модуль
+void modules.off(GHmodule_t mod);   // выключить модуль
+bool modules.read(GHmodule_t mod);  // включен ли модуль
+void modules.set(модули);           // настроить модули, разделитель |
+
+// например modules.set(GH_MOD_LOCAL | GH_MOD_DOWNLOAD | GH_MOD_UPLOAD)
 
 // ==================== PIN ===================
 void setPIN(uint32_t npin); // установить пин-код устройства (больше 1000, не может начинаться с 0)
@@ -227,6 +235,29 @@ GH_WS
 GH_MQTT
 GH_HTTP     // обнаружение HTTP
 GH_SYSTEM   // системное сообщение
+```
+</details>
+
+<details>
+<summary>Модули GHmodule_t</summary>
+
+```cpp
+GH_MOD_MANUAL   // использовать MANUAL подключение
+GH_MOD_SERIAL   // использовать SERIAL подключение
+GH_MOD_LOCAL    // использовать LOCAL подключение
+GH_MOD_MQTT     // использовать MQTT подключение
+GH_MOD_INFO     // использовать вкладку инфо
+GH_MOD_FSBR     // использовать вкладку менеджера файлов
+GH_MOD_DOWNLOAD // использовать скачивание
+GH_MOD_UPLOAD   // использовать загрузку
+GH_MOD_OTA      // использовать ОТА
+GH_MOD_OTA_URL  // использовать ОТА по URL
+GH_MOD_REBOOT   // использовать перезагрузку из инфо
+GH_MOD_SET      // использовать установку значений
+GH_MOD_CLICK    // использовать клики
+GH_MOD_READ     // использовать чтение
+GH_MOD_DELETE   // использовать удаление файлов
+GH_MOD_RENAME   // использовать переименование файлов
 ```
 </details>
 
