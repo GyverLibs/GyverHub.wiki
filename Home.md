@@ -18,6 +18,7 @@
 - **ЦВЕТ** - цвет компонента типа `uint32_t` или `GHcolor`. Можно передать цвет из стандартного списка цветов `GH_RED`, `GH_BLUE`... (см. ниже)
 - **void\* var** - переменная *любого типа*, переданная в функцию по адресу. Компоненты сами изменяют переменных при действиях с приложения. Если автоматическое изменение не нужно - передай `0` вместо адреса.
 - **ТИП** - тип "подключенной" переменной. Смотри типы `GHdata_t` ниже. Если переменная не передана (передан `0`), тип можно указать `GH_NULL`
+- **...** - пропущенные функции, аргументы в них стоят "по умолчанию"
 
 ## GyverHUB
 <details>
@@ -48,6 +49,8 @@ void setVersion(FSTR v);    // установить версию прошивк�
 void begin();               // запустить
 void end();                 // остановить
 bool tick();                // тикер, вызывать в loop
+
+void setupStream(Stream* nstream);  // подключить Stream (например &Serial, &Serial1, &mySerial...)
 
 // ================== MODULES =================
 // по умолчанию все модули включены
@@ -95,6 +98,7 @@ void sendUpdate(String name, String value);     // отправить update в�
 
 // отправить update по имени компонента (значение будет прочитано в build)
 // имена можно передать списком через запятую
+// нельзя вызывать внутри build
 void sendUpdate(String name);
 
 // ================== MQTT ==================
@@ -116,6 +120,7 @@ void sendGet(String name, String value);    // отправить имя-зна�
 
 // отправить значение по имени компонента на get-топик (MQTT) (значение будет прочитано в build)
 // имена можно передать списком через запятую
+// нельзя вызывать внутри build
 void sendGet(String name);
 
 // ============== MANUAL BUILD ==============
@@ -171,7 +176,7 @@ void setBufferSize(uint16_t size);
 ```cpp
 // ========================== ВИДЖЕТ ==========================
 void BeginWidgets();            // начать строку виджетов
-void BeginWidgets(int высота);  // + указать минимальную высоту
+void BeginWidgets(int высота);  // + указать минимальную высоту в px
 void EndWidgets();              // завершить строку виджетов
 void WidgetSize(int ширина);    // ширина следующего виджета
 
@@ -182,23 +187,20 @@ void Title(String text);    // заголовок
 
 // ===================== ПАССИВНЫЙ ТЕКСТ ======================
 // крупный цветной текст
+// размер шрифта умолч. 40
 void Label(ИМЯ);
-void Label(ИМЯ, String текст);
-void Label(ИМЯ, String текст, НАЗВАНИЕ);
-void Label(ИМЯ, String текст, НАЗВАНИЕ, ЦВЕТ);
-void Label(ИМЯ, String текст, НАЗВАНИЕ, ЦВЕТ, int размер);  // + размер шрифта (умолч. 40)
+...
+void Label(ИМЯ, String текст, НАЗВАНИЕ, ЦВЕТ, int размер);
 
 // дисплей. Для переноса строк используй символ '\n'
+// к-во строк умолч. 2, размер шрифта умолч. 40
 void Display(ИМЯ);
-void Display(ИМЯ, String текст);
-void Display(ИМЯ, String текст, НАЗВАНИЕ);
-void Display(ИМЯ, String текст, НАЗВАНИЕ, ЦВЕТ);
-void Display(ИМЯ, String текст, НАЗВАНИЕ, ЦВЕТ, int строк);     // + к-во строк (умолч. 2)
-void Display(ИМЯ, String текст, НАЗВАНИЕ, ЦВЕТ, int строк, int размер);  // + размер шрифта (умолч. 40)
+...
+void Display(ИМЯ, String текст, НАЗВАНИЕ, ЦВЕТ, int строк, int размер);
 
 // блок для HTML кода
 void HTML(ИМЯ);
-void HTML(ИМЯ, String текст);
+...
 void HTML(ИМЯ, String текст, НАЗВАНИЕ);
 
 // ============================ LOG =============================
@@ -209,13 +211,12 @@ void Log(ИМЯ, GHlog* log, НАЗВАНИЕ);
 // ========================= ИНДИКАЦИЯ ==========================
 // светодиод
 void LED(ИМЯ);
-void LED(ИМЯ, bool value);
+...
 void LED(ИМЯ, bool value, НАЗВАНИЕ);
 
 // иконка
 void Icon(ИМЯ);
-void Icon(ИМЯ, НАЗВАНИЕ);
-void Icon(ИМЯ, НАЗВАНИЕ, String иконка);
+...
 void Icon(ИМЯ, НАЗВАНИЕ, String иконка, ЦВЕТ);
 
 // ======================== НАВИГАЦИЯ =========================
@@ -226,95 +227,82 @@ bool Tabs(ИМЯ, uint8_t* var, String список, НАЗВАНИЕ);
 
 // ========================== КНОПКИ ==========================
 // кнопка с текстом
+// размер_текста умолч. 22
 uint8_t Button(ИМЯ);
-uint8_t Button(ИМЯ, bool* var);
-uint8_t Button(ИМЯ, bool* var, НАЗВАНИЕ);
-uint8_t Button(ИМЯ, bool* var, НАЗВАНИЕ, ЦВЕТ);
-uint8_t Button(ИМЯ, bool* var, НАЗВАНИЕ, ЦВЕТ, int размер_текста);  // + размер (умолч. 22)
+...
+uint8_t Button(ИМЯ, bool* var, НАЗВАНИЕ, ЦВЕТ, int размер_текста);
 
 // кнопка с иконкой
+// размер_текста умолч. 50
 uint8_t ButtonIcon(ИМЯ);
-uint8_t ButtonIcon(ИМЯ, bool* var);
-uint8_t ButtonIcon(ИМЯ, bool* var, НАЗВАНИЕ);
-uint8_t ButtonIcon(ИМЯ, bool* var, НАЗВАНИЕ, ЦВЕТ);
-uint8_t ButtonIcon(ИМЯ, bool* var, НАЗВАНИЕ, ЦВЕТ, int размер_текста);  // + размер (умолч. 50)
+...
+uint8_t ButtonIcon(ИМЯ, bool* var, НАЗВАНИЕ, ЦВЕТ, int размер_текста);
 
 // =========================== ВВОД ===========================
 // ввод любых данных
+// max - макс. символов
 bool Input(ИМЯ);
-bool Input(ИМЯ, void* var, ТИП);
-bool Input(ИМЯ, void* var, ТИП, НАЗВАНИЕ);
-bool Input(ИМЯ, void* var, ТИП, НАЗВАНИЕ, int max);     // + макс. символов
+...
 bool Input(ИМЯ, void* var, ТИП, НАЗВАНИЕ, int max, ЦВЕТ);
 
 // пароль
 bool Pass(ИМЯ);
-bool Pass(ИМЯ, void* var, ТИП, НАЗВАНИЕ);
-bool Pass(ИМЯ, void* var, ТИП, НАЗВАНИЕ, int max);
+...
 bool Pass(ИМЯ, void* var, ТИП, НАЗВАНИЕ, int max, ЦВЕТ);
 
 // слайдер
+// мин и макс умолч. 0 и 100, шаг умолч. 1
 bool Slider(ИМЯ);
-bool Slider(ИМЯ, void* var, ТИП);
-bool Slider(ИМЯ, void* var, ТИП, НАЗВАНИЕ);
-bool Slider(ИМЯ, void* var, ТИП, НАЗВАНИЕ, float min, float max);   // + мин и макс (умолч. 0 и 100)
-bool Slider(ИМЯ, void* var, ТИП, НАЗВАНИЕ, float min, float max, float step);   // + шаг (умолч. 1)
+...
 bool Slider(ИМЯ, void* var, ТИП, НАЗВАНИЕ, float min, float max, float step, ЦВЕТ);
 
 // спиннер
+// мин и макс умолч. 0 и 100, шаг умолч. 1
 bool Spinner(ИМЯ);
-bool Spinner(ИМЯ, void* var, ТИП);
-bool Spinner(ИМЯ, void* var, ТИП, НАЗВАНИЕ);
-bool Spinner(ИМЯ, void* var, ТИП, НАЗВАНИЕ, float min, float max);   // + мин и макс (умолч. 0 и 100)
-bool Spinner(ИМЯ, void* var, ТИП, НАЗВАНИЕ, float min, float max, float step);   // + шаг (умолч. 1)
+...
 bool Spinner(ИМЯ, void* var, ТИП, НАЗВАНИЕ, float min, float max, float step, ЦВЕТ);
 
 // ======================== ВЫКЛЮЧАТЕЛИ ========================
 // выключатель
 bool Switch(ИМЯ);
-bool Switch(ИМЯ, bool* var);
-bool Switch(ИМЯ, bool* var, НАЗВАНИЕ);
+...
 bool Switch(ИМЯ, bool* var, НАЗВАНИЕ, ЦВЕТ);
 
 // выключатель-иконка
 bool SwitchIcon(ИМЯ);
-bool SwitchIcon(ИМЯ, bool* var);
-bool SwitchIcon(ИМЯ, bool* var, НАЗВАНИЕ);
-bool SwitchIcon(ИМЯ, bool* var, НАЗВАНИЕ, String текст);
+...
 bool SwitchIcon(ИМЯ, bool* var, НАЗВАНИЕ, String текст, ЦВЕТ);
 
 // выключатель-текст
 bool SwitchText(ИМЯ);
-bool SwitchText(ИМЯ, bool* var);
-bool SwitchText(ИМЯ, bool* var, НАЗВАНИЕ);
-bool SwitchText(ИМЯ, bool* var, НАЗВАНИЕ, String текст);
+...
 bool SwitchText(ИМЯ, bool* var, НАЗВАНИЕ, String текст, ЦВЕТ);
 
 // =========================== ВРЕМЯ ===========================
 // ввод даты
 bool Date(ИМЯ, Stamp* var);
-bool Date(ИМЯ, Stamp* var, НАЗВАНИЕ);
+...
 bool Date(ИМЯ, Stamp* var, НАЗВАНИЕ, ЦВЕТ);
 
 // ввод времени
 bool Time(ИМЯ, Stamp* var);
-bool Time(ИМЯ, Stamp* var, НАЗВАНИЕ);
+...
 bool Time(ИМЯ, Stamp* var, НАЗВАНИЕ, ЦВЕТ);
 
 // ввод даты и времени
 bool DateTime(ИМЯ, Stamp* var);
-bool DateTime(ИМЯ, Stamp* var, НАЗВАНИЕ);
+...
 bool DateTime(ИМЯ, Stamp* var, НАЗВАНИЕ, ЦВЕТ);
 
 // =========================== ВЫБОР ===========================
 // выбор, передать список пунктов через запятую
 bool Select(ИМЯ, uint8_t* var, String список);
-bool Select(ИМЯ, uint8_t* var, String список, НАЗВАНИЕ);
+...
 bool Select(ИМЯ, uint8_t* var, String список, НАЗВАНИЕ, ЦВЕТ);
 
 // флаги, передать список пунктов через запятую
 bool Flags(ИМЯ, GHflags* var, String текст);
-bool Flags(ИМЯ, GHflags* var, String текст, НАЗВАНИЕ);
+...
 bool Flags(ИМЯ, GHflags* var, String текст, НАЗВАНИЕ, ЦВЕТ);
 
 // цвет
