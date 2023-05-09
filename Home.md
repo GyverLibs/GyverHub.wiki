@@ -1,11 +1,13 @@
-# Документация GyverHUB beta
-- **Эта страница** - список всех функций и методов библиотеки. Подробную информацию по использованию смотри на остальных страницах
+# Документация GyverHUB
+- **Эта страница** - список всех функций и методов библиотеки актуальной версии. Подробную информацию по использованию смотри на остальных страницах
 - **Оглавление** ищи *справа* на полной версии сайта и *снизу* на мобильной
 - **Примеры** есть [в папке с библиотекой](https://github.com/GyverLibs/GyverHUB/tree/main/examples)
 
 [![Foo](https://img.shields.io/badge/ENGLISH-VERSION-blueviolet.svg?style=flat-square)](https://github-com.translate.goog/GyverLibs/GyverHUB/wiki?_x_tr_sl=ru&_x_tr_tl=en)
 
-Типы данных:
+<details>
+<summary>Типы данных, условные обозначения</summary>
+
 - `String` - для краткости под этим типом подразумевается `String`
     - `func("текст в кавычках");`  - строки const char*
     - `func(F("строка в flash"));` - строки, сохранённые в Flash памяти через F() - `F("строка")`
@@ -19,6 +21,8 @@
 - `void* var` - переменная *любого типа*, переданная в функцию по адресу. Компоненты сами изменяют значения переменных при действиях с приложения. Если автоматическое изменение не нужно - передай `0` вместо адреса.
 - `ТИП` - тип "подключенной" в предыдущем аргументе переменной. Смотри типы `GHdata_t` ниже. Если переменная не передана (передан `0`), тип можно указать `GH_NULL`
 - `...` - пропущенные функции, аргументы в них стоят "по умолчанию"
+
+<details>
 
 ## GyverHUB
 <details>
@@ -50,12 +54,8 @@ void begin();               // запустить
 void end();                 // остановить
 bool tick();                // тикер, вызывать в loop
 
-// =================== SERIAL ==================
+// =================== STREAM ==================
 void setupStream(Stream* nstream);  // подключить Stream (например &Serial, &Serial1, &mySerial...)
-
-// подключить функцию-обработчик перезагрузки. Будет вызвана перед перезагрузкой. Функция вида void f()
-// только для ESPxx
-void onReboot(f);
 
 // ================== MODULES =================
 // по умолчанию все модули включены
@@ -92,6 +92,10 @@ void onStatus(f);       // подключить обработчик измен�
 bool running();         // вернёт true, если система запущена
 bool focused();         // true - интерфейс устройства сейчас открыт на сайте или в приложении
 
+// подключить функцию-обработчик перезагрузки. Будет вызвана перед перезагрузкой. Функция вида void f(GHreason_t r)
+// только для ESPxx
+void onReboot(f);
+
 // =================== CLI ===================
 void onCLI(f);          // подключить обработчик входящих сообщений с веб-консоли. Функция вида void f(String& s)
 void print(String s);   // отправить текст в веб-консоль
@@ -116,6 +120,8 @@ void setupMQTT(IPAddress ip, uint16_t port);
 void setupMQTT(IPAddress ip, uint16_t port, char* login, const char* pass);
 void setupMQTT(IPAddress ip, uint16_t port, char* login, const char* pass, uint8_t qos, bool retained);
 // для игнорирования login/pass нужно установить 0
+
+bool online();      // MQTT подключен
 
 void turnOn();      // отправить MQTT LWT команду на включение
 void turnOff();     // отправить MQTT LWT команду на выключение
@@ -165,13 +171,13 @@ void setBufferSize(uint16_t size);
 #define GH_ASYNC          // использовать ASYNC библиотеки
 
 // полное отключение модулей из программы
-#define GH_NO_SERIAL
-#define GH_NO_LOCAL
-#define GH_NO_MQTT
-#define GH_NO_FS
-#define GH_NO_INFO
-#define GH_NO_OTA
-#define GH_NO_OTA_URL
+#define GH_NO_STREAM    // поддержка Stream
+#define GH_NO_LOCAL     // поддержка HTTP обнаружение и WebSocket
+#define GH_NO_MQTT      // MQTT
+#define GH_NO_FS        // работа с файлами (включая ОТА!)
+#define GH_NO_INFO      // модуль информация о системе
+#define GH_NO_OTA       // ОТА файлом с сайта
+#define GH_NO_OTA_URL   // ОТА из базы проектов
 ```
 </details>
 
@@ -335,6 +341,26 @@ GH_PINK     // 0xc8589a
 </details>
 
 ## Вспомогательные классы
+
+#### Stamp
+Смотри документацию [в репозитории](https://github.com/GyverLibs/Stamp)
+
+<details>
+<summary>GHlog</summary>
+
+```cpp
+// в лог можно делать print()/println()
+void begin(int n = 64);     // начать и указать размер буфера
+void end();                 // остановить
+void read(String* s);       // прочитать в строку
+String read();              // прочитать строкой
+void clear();               // очистить
+bool available();           // есть данные
+bool state();               // запущен
+int length();               // длина
+```
+</details>
+
 <details>
 <summary>GHcolor</summary>
 
@@ -416,7 +442,7 @@ char id[9];         // id клиента
 ```cpp
 GHaction_t type;    // тип действия 
 const char* name;   // имя компонента
-const char* var;  // значение компонента
+const char* value;  // значение компонента
 ```
 </details>
 
@@ -444,6 +470,17 @@ GH_DOUBLE
 GH_COLOR
 GH_FLAGS
 GH_STAMP
+```
+</details>
+
+<details>
+<summary>GHreason_t (причина перезагрузки)</summary>
+
+```cpp
+GH_REB_NONE
+GH_REB_BUTTON       // по кнопке с сайта
+GH_REB_OTA          // после ОТА обновления
+GH_REB_OTA_URL      // после OTA обновления по URL
 ```
 </details>
 
@@ -476,7 +513,7 @@ GH_ACTION_RELEASE   // кнопка отпущена
 
 ```cpp
 GH_MANUAL
-GH_SERIAL
+GH_STREAM
 GH_WS
 GH_MQTT
 GH_HTTP     // обнаружение HTTP
@@ -489,7 +526,7 @@ GH_SYSTEM   // системное сообщение
 
 ```cpp
 GH_MOD_MANUAL   // использовать MANUAL подключение
-GH_MOD_SERIAL   // использовать SERIAL подключение
+GH_MOD_STREAM   // использовать STREAM подключение
 GH_MOD_LOCAL    // использовать LOCAL подключение
 GH_MOD_MQTT     // использовать MQTT подключение
 GH_MOD_INFO     // использовать вкладку инфо
