@@ -29,6 +29,7 @@
 <summary>Инициализация</summary>
 
 ```cpp
+
 GyverHUB;
 GyverHUB(char* prefix);                                         // + префикс сети
 GyverHUB(char* prefix, char* name);                             // + имя в списке устройств
