@@ -50,7 +50,12 @@ void begin();               // запустить
 void end();                 // остановить
 bool tick();                // тикер, вызывать в loop
 
+// =================== SERIAL ==================
 void setupStream(Stream* nstream);  // подключить Stream (например &Serial, &Serial1, &mySerial...)
+
+// подключить функцию-обработчик перезагрузки. Будет вызвана перед перезагрузкой. Функция вида void f()
+// только для ESPxx
+void onReboot(f);
 
 // ================== MODULES =================
 // по умолчанию все модули включены
@@ -166,6 +171,7 @@ void setBufferSize(uint16_t size);
 #define GH_NO_FS
 #define GH_NO_INFO
 #define GH_NO_OTA
+#define GH_NO_OTA_URL
 ```
 </details>
 
