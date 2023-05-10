@@ -619,10 +619,10 @@ GH_OTA_URL
 <summary>MQTT топики</summary>
 
 ### Для подписки
-| topic                     | value                  | Описание        |
-|:--------------------------|:-----------------------|:----------------|
-| `PREFIX/hub/ID/get/NAME`  | `VALUE`                | get-топик       |
-| `PREFIX/hub/ID/status`    | `'online'`/`'offline'` | Статус топик    |
+| topic                     | value                     | Описание        |
+|:--------------------------|:--------------------------|:----------------|
+| `PREFIX/hub/ID/get/NAME`  | `VALUE`                   | get-топик       |
+| `PREFIX/hub/ID/status`    | `'online'`<br>`'offline'` | Статус топик    |
 
 ### Для отправки
 | topic                        | value   | Описание                |
