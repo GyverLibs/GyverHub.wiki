@@ -7,7 +7,44 @@
 
 ## GyverHUB
 <details>
+<summary>Компиляция</summary>
+
+#### Платформа
+Библиотека определяет, на какой платформе компилируется. Для ESP8266/ESP32 предусмотрен отдельный флаг `GH_ESP_BUILD` (библиотека сама его поднимает), включюащий сетевые возможности в компиляцию. Для создания кросс-платформенного кода можно "прятать" 
+код для ESPxx внутри условной конструкции:
+
+```cpp
+#ifdef GH_ESP_BUILD
+// этот код будет компилироваться только для esp
+#endif
+```
+
+#### Дефайны настроек
+```cpp
+// Вводятся до подключения библиотеки
+#define ATOMIC_FS_UPDATE  // OTA обновление GZIP файлом
+#define GH_ASYNC          // использовать ASYNC библиотеки
+
+// полное отключение модулей из программы
+#define GH_NO_STREAM    // Stream
+#define GH_NO_LOCAL     // HTTP обнаружение и WebSocket
+#define GH_NO_MQTT      // MQTT
+#define GH_NO_INFO      // модуль информация о системе
+#define GH_NO_FS        // работа с файлами (включая ОТА!)
+#define GH_NO_OTA       // ОТА файлом с приложения
+#define GH_NO_OTA_URL   // ОТА из базы проектов
+```
+
+</details>
+
+<details>
 <summary>Инициализация</summary>
+
+Иконки Font Awesome v5 Solid, бесплатный пак:
+- [Список иконок](https://fontawesome.com/v5/cheatsheet/free/solid)
+- [Поиск иконок](https://fontawesome.com/v5/search?o=r&m=free&s=solid)
+
+> Вставлять САМ СИМВОЛ в "строку", например `""` , `""` , `""`
 
 ```cpp
 GyverHUB;
@@ -16,11 +53,6 @@ GyverHUB(char* prefix, char* name);                             // + имя в �
 GyverHUB(char* prefix, char* name, char* icon);                 // + иконка в списке устройств
 GyverHUB(char* prefix, char* name, char* icon, uint32_t id);    // + вручную задать ID устройства
 // примечание: id нужно обязательно задавать для отличных от ESP платформ (для esp генерируется автоматически)
-
-// иконки Font Awesome v5 Solid, бесплатный пак
-// https://fontawesome.com/v5/cheatsheet/free/solid - список иконок
-// https://fontawesome.com/v5/search?o=r&m=free&s=solid - поиск иконок
-// вставлять САМ СИМВОЛ в "строку", например "" , "" , ""
 ```
 </details>
 
@@ -123,42 +155,6 @@ void parse(char* url, char* var, GH_MANUAL);  // парсить команду �
 // установить размер буфера строки для сборки интерфейса в режиме MANUAL
 // 0 - интерфейс будет собран и отправлен цельной строкой, иначе пакет будет отправляться частями размером с буфер
 void setBufferSize(uint16_t size);
-```
-</details>
-
-<details>
-<summary>Компиляция</summary>
-
-Библиотека определяет, на какой платформе компилируется. Для ESP8266/ESP32 предусмотрен отдельный флаг, 
-включюащий сетевые возможности в компиляцию. Для создания кросс-платформенного кода можно "прятать" 
-код для ESPxx внутри условной конструкции
-
-```cpp
-#ifdef GH_ESP_BUILD
-// этот код будет компилироваться только для esp
-#endif
-```
-
-где `GH_ESP_BUILD` определяется библиотекой
-</details>
-
-<details>
-<summary>Дефайны настроек</summary>
-
-```cpp
-// Вводятся до подключения библиотеки
-
-#define ATOMIC_FS_UPDATE  // OTA обновление GZIP файлом
-#define GH_ASYNC          // использовать ASYNC библиотеки
-
-// полное отключение модулей из программы
-#define GH_NO_STREAM    // поддержка Stream
-#define GH_NO_LOCAL     // поддержка HTTP обнаружение и WebSocket
-#define GH_NO_MQTT      // MQTT
-#define GH_NO_FS        // работа с файлами (включая ОТА!)
-#define GH_NO_INFO      // модуль информация о системе
-#define GH_NO_OTA       // ОТА файлом с сайта
-#define GH_NO_OTA_URL   // ОТА из базы проектов
 ```
 </details>
 
@@ -618,13 +614,13 @@ GH_OTA_URL
 <details>
 <summary>MQTT топики</summary>
 
-### Для подписки
+#### Для подписки
 | topic                     | value                     | Описание        |
 |:--------------------------|:--------------------------|:----------------|
 | `PREFIX/hub/ID/get/NAME`  | `VALUE`                   | get-топик       |
 | `PREFIX/hub/ID/status`    | `'online'`<br>`'offline'` | Статус топик    |
 
-### Для отправки
+#### Для отправки
 | topic                        | value   | Описание                |
 |:-----------------------------|:--------|:------------------------|
 | `PREFIX/ID/read/NAME`        |         | Прочиать (в get-топик)  |
