@@ -674,7 +674,7 @@ GH_OTA_URL
 | `info`        | `{info/ERR}`                   | Вкладка инфо      |
 | `fsbr`        | `{fsbr/ERR}`                   | Вкладка файлов    |
 | `reboot`      | `{OK}`                         | Перезагрузить     |
-| `fetch_chunk` | `{fetch_next_chunk`}\n`{fetch_err}` | Скачивание        |
+| `fetch_chunk` | `{fetch_next_chunk}`<br>`{fetch_err}` | Скачивание        |
 
 
 | CMD            | NAME           | VALUE                  | Описание                       |
