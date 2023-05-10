@@ -116,8 +116,8 @@ void sendGet(String name, String value);    // отправить имя-зна�
 void sendGet(String name);
 
 // ============== MANUAL BUILD ==============
-void onManual(f);       // подключить обработчик запроса при ручном соединении. Функция вида void f(String s)
-void parse(char* url, GH_MANUAL);               // парсить команду вида PREFIX/ID/HUB_ID/CMD/NAME=VALUE
+void onManual(f);       // подключить обработчик запроса при ручном соединении. Функция вида void f(String& s)
+void parse(char* url, GH_MANUAL);             // парсить команду вида PREFIX/ID/HUB_ID/CMD/NAME=VALUE
 void parse(char* url, char* var, GH_MANUAL);  // парсить команду вида PREFIX/ID/HUB_ID/CMD/NAME, value отдельно
 
 // установить размер буфера строки для сборки интерфейса в режиме MANUAL
@@ -600,65 +600,87 @@ GH_OTA_URL
 
 
 ## API
+
+<details>
+<summary>Условные обозначения</summary>
+
+| Имя      | Значение                |
+|----------|-------------------------|
+| `PREFIX` | префикс сети            |
+| `HUB_ID` | ID клиента (8 символов) |
+| `ID`     | ID устройства           |
+| `CMD`    | команда                 |
+| `NAME`   | имя команды             |
+| `VALUE`  | значение                |
+
+</details>
+
 <details>
 <summary>MQTT топики</summary>
 
-```cpp
-[MQTT GET]
-PREFIX/hub/ID/get/NAME      VALUE       // get
-PREFIX/hub/ID/status        -           // status
+### Для подписки
+| topic                     | value  | description            |
+|---------------------------|--------|------------------------|
+| PREFIX/hub/ID/get/NAME    | VALUE  | Get-topic              |
+| PREFIX/hub/ID/status      |        | Status topic           |
 
-[MQTT HOOK]
-PREFIX/ID/read/NAME         -           // read
-PREFIX/ID/set/NAME          VALUE       // set
+### Для отправки
+| topic                     | value  | description            |
+|---------------------------|--------|------------------------|
+| PREFIX/ID/read/NAME       |        | Read (to Get topic)    |
+| PREFIX/ID/set/NAME        | VALUE  | Set                    |
 
-[MQTT]
-topic                       payload
-PREFIX                      HUB_ID      // discover all
-PREFIX/ID                   HUB_ID      // discover
-PREFIX/ID/HUB_ID/CMD        -           // command
-PREFIX/ID/HUB_ID/CMD/NAME   -           // command + name
-PREFIX/ID/HUB_ID/CMD/NAME   VALUE       // command + name + value
-```
+### Топики API
+
+| topic                     | value  | description            |
+|---------------------------|--------|------------------------|
+| PREFIX                    | HUB_ID | discover all           |
+| PREFIX/ID                 | HUB_ID | discover               |
+| PREFIX/ID/HUB_ID/CMD      |        | command                |
+| PREFIX/ID/HUB_ID/CMD/NAME |        | command + name         |
+| PREFIX/ID/HUB_ID/CMD/NAME | VALUE  | command + name + value |
+
 </details>
 
 <details>
 <summary>URL команды</summary>
 
-```cpp
-[URL]
-PREFIX                                  // discover all
-PREFIX/ID                               // discover
-PREFIX/ID/HUB_ID/CMD                    // command
-PREFIX/ID/HUB_ID/CMD/NAME               // command + name
-PREFIX/ID/HUB_ID/CMD/NAME=VALUE         // command + name + value
-```
+| URL                             | description            |
+|---------------------------------|------------------------|
+| PREFIX                          | discover all           |
+| PREFIX/ID                       | discover               |
+| PREFIX/ID/HUB_ID/CMD            | command                |
+| PREFIX/ID/HUB_ID/CMD/NAME       | command + name         |
+| PREFIX/ID/HUB_ID/CMD/NAME=VALUE | command + name + value |
+
 </details>
 
 <details>
 <summary>Команды</summary>
 
-```cpp
-[CMD]
-focus
-ping
-unfocus
-info
-fsbr
-reboot
-fetch_chunk
+| CMD         | Description       |
+|-------------|-------------------|
+| focus       | Запрос интерфейса |
+| ping        | Пинг              |
+| unfocus     | Закрыто           |
+| info        | Вкладка инфо      |
+| fsbr        | Вкладка файлов    |
+| reboot      | Перезагрузить     |
+| fetch_chunk | Скачивание        |
 
-[CMD + NAME]
-set
-click
-cli
-delete
-rename
-fetch
-upload
-upload_chunk
-ota
-ota_chunk
-ota_url
-```
+
+| CMD          | NAME           | VALUE              | Description                    |
+|--------------|----------------|--------------------|--------------------------------|
+| set          | имя компонента | значение           | Установка значения             |
+| click        | имя компонента | 1 нажат, 2 отпущен | Клик                           |
+| cli          | cli            | текст              | Отправка текста из консоли     |
+| delete       | путь файла     |                    | Удалить файл                   |
+| rename       | путь файла     | новый путь файла   | Переименовать/переместить файл |
+| fetch        | путь файла     |                    | Скачать файл                   |
+| upload       | путь файла     |                    | Начать загрузку файла          |
+| upload_chunk | next/last      | данные             | Загрузка файла                 |
+| ota          | flash/fs       |                    | Начать OTA обновление          |
+| ota_chunk    | next/last      | данные             | OTA обновление                 |
+| ota_url      | ссылка         |                    | Начать OTA обновление из URL   |
+
 </details>
