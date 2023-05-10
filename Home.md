@@ -619,68 +619,84 @@ GH_OTA_URL
 <summary>MQTT топики</summary>
 
 ### Для подписки
-| topic                     | value  | description            |
-|---------------------------|--------|------------------------|
-| PREFIX/hub/ID/get/NAME    | VALUE  | Get-topic              |
-| PREFIX/hub/ID/status      |        | Status topic           |
+| topic                     | value                  | Описание        |
+|---------------------------|------------------------|-----------------|
+| `PREFIX/hub/ID/get/NAME`  | `VALUE`                | get-топик       |
+| `PREFIX/hub/ID/status`    | `'online'`/`'offline'` | Статус топик    |
 
 ### Для отправки
-| topic                     | value  | description            |
-|---------------------------|--------|------------------------|
-| PREFIX/ID/read/NAME       |        | Read (to Get topic)    |
-| PREFIX/ID/set/NAME        | VALUE  | Set                    |
-
-### Топики API
-
-| topic                     | value  | description            |
-|---------------------------|--------|------------------------|
-| PREFIX                    | HUB_ID | discover all           |
-| PREFIX/ID                 | HUB_ID | discover               |
-| PREFIX/ID/HUB_ID/CMD      |        | command                |
-| PREFIX/ID/HUB_ID/CMD/NAME |        | command + name         |
-| PREFIX/ID/HUB_ID/CMD/NAME | VALUE  | command + name + value |
+| topic                        | value   | Описание                |
+|------------------------------|---------|-------------------------|
+| `PREFIX/ID/read/NAME`        |         | Прочиать (в get-топик)  |
+| `PREFIX/ID/set/NAME`         | `VALUE` | Установить              |
 
 </details>
 
 <details>
-<summary>URL команды</summary>
-
-| URL                             | description            |
-|---------------------------------|------------------------|
-| PREFIX                          | discover all           |
-| PREFIX/ID                       | discover               |
-| PREFIX/ID/HUB_ID/CMD            | command                |
-| PREFIX/ID/HUB_ID/CMD/NAME       | command + name         |
-| PREFIX/ID/HUB_ID/CMD/NAME=VALUE | command + name + value |
-
-</details>
-
-<details>
-<summary>Команды</summary>
-
-| CMD         | Description       |
-|-------------|-------------------|
-| focus       | Запрос интерфейса |
-| ping        | Пинг              |
-| unfocus     | Закрыто           |
-| info        | Вкладка инфо      |
-| fsbr        | Вкладка файлов    |
-| reboot      | Перезагрузить     |
-| fetch_chunk | Скачивание        |
+<summary>Команды API</summary>
 
 
-| CMD          | NAME           | VALUE              | Description                    |
-|--------------|----------------|--------------------|--------------------------------|
-| set          | имя компонента | значение           | Установка значения             |
-| click        | имя компонента | 1 нажат, 2 отпущен | Клик                           |
-| cli          | cli            | текст              | Отправка текста из консоли     |
-| delete       | путь файла     |                    | Удалить файл                   |
-| rename       | путь файла     | новый путь файла   | Переименовать/переместить файл |
-| fetch        | путь файла     |                    | Скачать файл                   |
-| upload       | путь файла     |                    | Начать загрузку файла          |
-| upload_chunk | next/last      | данные             | Загрузка файла                 |
-| ota          | flash/fs       |                    | Начать OTA обновление          |
-| ota_chunk    | next/last      | данные             | OTA обновление                 |
-| ota_url      | ссылка         |                    | Начать OTA обновление из URL   |
+### Пакты
+- `discover`
+- `ui`
+- `OK`
+- `info`
+- `fsbr`
+
+### MQTT
+#### Для подписки
+
+| topic                 | Описание          |
+|-----------------------|-------------------|
+| `PREFIX/hub`          | Broadcast ответы  |
+| `PREFIX/hub/HUB_ID/#` | Ответы клиенту    |
+| `PREFIX/hub/ID/get/#` | get топик         |
+
+#### Для отправки
+
+| topic                       | value    | Ответ      | Описание               |
+|-----------------------------|----------|------------|------------------------|
+| `PREFIX`                    | `HUB_ID` | `discover` | discover all           |
+| `PREFIX/ID`                 | `HUB_ID` | `discover` | discover               |
+| `PREFIX/ID/HUB_ID/CMD`      |          | `...`      | command                |
+| `PREFIX/ID/HUB_ID/CMD/NAME` |          | `...`      | command + name         |
+| `PREFIX/ID/HUB_ID/CMD/NAME` | `VALUE`  | `...`      | command + name + value |
+
+### URL
+
+| URL                               | Ответ      | Описание               |
+|-----------------------------------|------------|------------------------|
+| `PREFIX`                          | `discover` | discover all           |
+| `PREFIX/ID`                       | `discover` | discover               |
+| `PREFIX/ID/HUB_ID/CMD`            | `...`      | command                |
+| `PREFIX/ID/HUB_ID/CMD/NAME`       | `...`      | command + name         |
+| `PREFIX/ID/HUB_ID/CMD/NAME=VALUE` | `...`      | command + name + value |
+
+### Команды
+
+| CMD           | Ответ  | Описание          |
+|---------------|--------|-------------------|
+| `focus`       | `ui`   | Запрос интерфейса |
+| `ping`        | `OK`   | Пинг              |
+| `unfocus`     |        | Закрыто           |
+| `info`        | `info` | Вкладка инфо      |
+| `fsbr`        | `fsbr` | Вкладка файлов    |
+| `reboot`      | `OK`   | Перезагрузить     |
+| `fetch_chunk` | `OK`   | Скачивание        |
+
+
+| CMD            | NAME           | VALUE              | Ответ | Описание                       |
+|----------------|----------------|--------------------|-------|--------------------------------|
+| `set`          | имя компонента | значение           | Установка значения             |
+| `click`        | имя компонента | 1 нажат, 2 отпущен | Клик                           |
+| `cli`          | `cli`          | текст              | Отправка текста из консоли     |
+| `delete`       | путь файла     |                    | Удалить файл                   |
+| `rename`       | путь файла     | новый путь файла   | Переименовать/переместить файл |
+| `fetch`        | путь файла     |                    | Скачать файл                   |
+| `upload`       | путь файла     |                    | Начать загрузку файла          |
+| `upload_chunk` | `next`/`last`  | данные             | Загрузка файла                 |
+| `ota`          | `flash`/`fs`   |                    | Начать OTA обновление          |
+| `ota_chunk`    | `next`/`last`  | данные             | OTA обновление                 |
+| `ota_url`      | `ota`          | ссылка             | Начать OTA обновление из URL   |
 
 </details>
