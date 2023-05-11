@@ -62,7 +62,7 @@ GyverHUB(char* prefix, char* name, char* icon, uint32_t id);    // + вручн�
 ```cpp
 // =================== CONFIG ==================
 void config(char* nprefix, char* nname, char* nicon, uint32_t nid); // Аналог конструктора
-void setVersion(FSTR v);    // установить версию прошивки для отображения в Info
+void setVersion(char* v);   // установить версию прошивки для отображения в Info
 void begin();               // запустить
 void end();                 // остановить
 bool tick();                // тикер, вызывать в loop
