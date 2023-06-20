@@ -17,25 +17,27 @@
 <summary>Компиляция</summary>
 
 #### Платформа
-Библиотека сама определяет, на какой платформе компилируется. Для ESP8266/ESP32 предусмотрен отдельный флаг `GH_ESP_BUILD` (библиотека сама его поднимает), включюащий сетевые возможности в компиляцию. Для создания кросс-платформенного кода можно "прятать" 
-код для ESPxx внутри условной конструкции:
+Библиотека сама определяет, на какой платформе компилируется. Для ESP8266/ESP32 предусмотрен отдельный флаг `GH_ESP_BUILD` (доступен после подключения библиотеки), включюащий сетевые возможности в компиляцию. Для создания кросс-платформенного кода можно "прятать" код для ESPxx внутри условной конструкции:
 
 ```cpp
+#include <GyverHub.h>
+
 #ifdef GH_ESP_BUILD
 // этот код будет компилироваться только для esp
 #endif
 ```
 
 #### Дефайны настроек
-```cpp
-// Вводятся до подключения библиотеки
-#define ATOMIC_FS_UPDATE  // OTA обновление GZIP файлом
-#define GH_ASYNC          // использовать ASYNC библиотеки
+Вводятся **до** подключения библиотеки
 
-// включить сайт в память программы (не нужно загружать файлы в память)
+```cpp
+#define ATOMIC_FS_UPDATE    // OTA обновление сжатым .gz файлом (вместо .bin)
+#define GH_ASYNC            // использовать ASYNC библиотеки
+
+// включить сайт в память программы, ~40кБ (не нужно загружать файлы в память)
 #define GH_INCLUDE_PORTAL
 
-// полное отключение модулей из программы
+// полное ОТКЛЮЧЕНИЕ модулей из кода библиотеки
 #define GH_NO_PORTAL    // открытие сайта из памяти esp
 #define GH_NO_WS        // WebSocket
 #define GH_NO_MQTT      // MQTT
@@ -52,8 +54,8 @@
 Иконки Font Awesome v5 Solid, бесплатный пак:
 - [Список иконок](https://fontawesome.com/v5/cheatsheet/free/solid)
 - [Поиск иконок](https://fontawesome.com/v5/search?o=r&m=free&s=solid)
-
-> Вставлять САМ СИМВОЛ в "строку", например `""` , `""` , `""`
+- Вставлять САМ СИМВОЛ в "строку", например `""` , `""` , `""`
+- Пустая строка `""` по умолч. - отключить иконку
 
 ```cpp
 GyverHub;
@@ -61,9 +63,9 @@ GyverHub(char* prefix);                                         // + префи�
 GyverHub(char* prefix, char* name);                             // + имя в списке устройств
 GyverHub(char* prefix, char* name, char* icon);                 // + иконка в списке устройств
 GyverHub(char* prefix, char* name, char* icon, uint32_t id);    // + вручную задать ID устройства
-// примечание: id нужно обязательно задавать для отличных от ESP платформ (для esp генерируется автоматически)
-// при задании id у esp он заменит сгенерированный библиотекой
 ```
+> Примечание: id нужно обязательно задавать для отличных от ESP платформ (для esp генерируется автоматически). При задании id у esp он заменит сгенерированный библиотекой
+
 </details>
 
 <details>
@@ -71,50 +73,50 @@ GyverHub(char* prefix, char* name, char* icon, uint32_t id);    // + вручн�
 
 ```cpp
 // =================== CONFIG ==================
-void config(char* nprefix, char* nname, char* nicon, uint32_t nid); // Аналог конструктора
+// Аналог конструктора
+void config(char* nprefix, char* nname, char* nicon, uint32_t nid);
+
 void setVersion(char* v);   // установить версию прошивки для отображения в Info
 void begin();               // запустить
 void end();                 // остановить
-bool tick();                // тикер, вызывать в loop
+bool tick();                // тикер, вызывать в loop. Вернёт true, если система запущена
 
 // ================== MODULES =================
 // по умолчанию все модули включены
-// модули, отвечающие за связь, нужно настраивать перед вызовом begin()!
-void modules.set(uint16_t mods);    // включить модули
-void modules.unset(uint16_t mods);  // выключить модули
+void modules.set(uint32_t mods);    // включить модуль
+void modules.unset(uint32_t mods);  // выключить модуль
 
 // можно выбрать несколько модулей с разделителем | 
 // modules.set(GH_MOD_DOWNLOAD | GH_MOD_UPLOAD | GH_MOD_INFO);
 // modules.unset(GH_MOD_DOWNLOAD | GH_MOD_UPLOAD | GH_MOD_INFO);
 
-bool modules.read(GHmodule_t mod);  // включен ли модуль
+bool modules.read(GHmodule_t mod);  // проверить включен ли модуль
 void modules.setAll();              // установить все
 void modules.unsetAll();            // выключить все
 
 // ==================== PIN ===================
-void setPIN(uint32_t npin); // установить пин-код устройства (больше 1000, не может начинаться с 0)
+void setPIN(uint32_t npin); // установить пин-код устройства (число больше 1000, не может начинаться с 0)
 uint32_t getPIN();          // прочитать пин-код
 
 // =================== BUILD ==================
-void onBuild(f);        // подключить сборщик интерфейса. Функция вида void f()
-void refresh();         // обновить веб-интерфейс. Вызывать внутри обработчика build
+void onBuild(f);            // подключить билдер. Функция вида void f()
+void refresh();             // обновить панель управления. Вызывать внутри бидлдера
 
-// полные свойства
-GHbuild getBuild();     // получить свойства текущего билда. Вызывать внутри обработчика build В САМОМ НАЧАЛЕ
+// свойства билда
+GHbuild getBuild();         // получить все свойства текущего билда. Вызывать внутри билдера
+bool buildRead();           // true - билдер вызван для set или read операций
 
-// более простой доступ
-bool buildRead();           // true - если билдер вызван для set или read операций
 const GHaction& action();   // получить текущее действие для ручной обработки значений
 // к результату можно применять name/nameString/value/valueInt/valueFloat/valueString
+// например action().valueInt()
 
 // ================== STATUS ==================
 void onEvent(f);            // подключить обработчик изменения статуса. Функция вида void f(GHevent_t event, GHconn_t conn)
 bool running();             // вернёт true, если система запущена
-bool focused();             // true - интерфейс устройства сейчас открыт на сайте или в приложении
+bool focused();             // true - панель управления сейчас открыта в приложении
 bool focused(GHconn_t c);   // проверить фокус по указанному типу связи
 
 // подключить функцию-обработчик перезагрузки. Будет вызвана перед перезагрузкой. Функция вида void f(GHreason_t r)
-// только для ESPxx
 void onReboot(f);
 
 // =================== CLI ===================
@@ -124,281 +126,430 @@ void print(String s, uint32_t color);    // + цвет
 
 // ================= NOTIFY ==================
 void sendPush(String text);                     // отправить пуш-уведомление
-
 void sendAlert(String text);                    // показать всплывающее окно
 
 void sendNotice(String text);                   // отправить всплывающее уведомление
 void sendNotice(String text, uint32_t color);   // + цвет
 
 // ================= UPDATE ==================
-void sendUpdate(String name, String value);     // отправить update вручную с указанием значения
+// отправить update с указанием имени и значения
+void sendUpdate(String name, String value);
 
-// отправить update по имени компонента (значение будет прочитано в build)
-// имена можно передать списком через запятую
-// нельзя вызывать внутри build
+// отправить update по имени
+// - значение будет прочитано в билдере
+// - имена можно передать списком через запятую
+// - нельзя вызывать внутри билидера
 void sendUpdate(String name);
 
-// ================= CANVAS =================
-void sendCanvas(String name, GHcanvas& cv);       // отправить холст
+// ============= CANVAS UPDATE ==============
+// обновление canvas
 void sendCanvasBegin(String name, GHcanvas& cv);  // начать отправку холста
-void sendCanvasEnd(GHcanvas& cv);                        // закончить отправку холста
+void sendCanvasEnd(GHcanvas& cv);                 // закончить отправку холста
+
+// второй вариант (не рекомендуется)
+void sendCanvas(String name, GHcanvas& cv);       // отправить холст
 
 // ================== MQTT ==================
 // настроить MQTT (только TCP)
 void setupMQTT(char* host, uint16_t port);
-void setupMQTT(char* host, uint16_t port, char* login, const char* pass);
-void setupMQTT(char* host, uint16_t port, char* login, const char* pass, uint8_t qos, bool retained);
+void setupMQTT(char* host, uint16_t port, char* login = 0, const char* pass = 0);
+void setupMQTT(char* host, uint16_t port, char* login = 0, const char* pass = 0, uint8_t qos = 0, bool retained = 0);
 
 void setupMQTT(IPAddress ip, uint16_t port);
-void setupMQTT(IPAddress ip, uint16_t port, char* login, const char* pass);
-void setupMQTT(IPAddress ip, uint16_t port, char* login, const char* pass, uint8_t qos, bool retained);
-// для игнорирования login/pass нужно установить 0
+void setupMQTT(IPAddress ip, uint16_t port, char* login = 0, const char* pass = 0);
+void setupMQTT(IPAddress ip, uint16_t port, char* login = 0, const char* pass = 0, uint8_t qos = 0, bool retained = 0);
+// для игнорирования login/pass нужно установить их 0
 
 bool online();      // MQTT подключен
 
 void turnOn();      // отправить MQTT LWT команду на включение
 void turnOff();     // отправить MQTT LWT команду на выключение
 
-void sendGetAuto(bool v);       // автоматически отправлять новое состояние на get-топик при изменении через set (умолч. false)
-void sendGet(String name, String value);    // отправить имя-значение на get-топик (MQTT)
+// автоматически отправлять новое состояние на get-топик при изменении через set (умолч. false)
+void sendGetAuto(bool v);
 
-// отправить значение по имени компонента на get-топик (MQTT) (значение будет прочитано в build)
-// имена можно передать списком через запятую
-// нельзя вызывать внутри build
+// отправить имя-значение на get-топик (MQTT)
+void sendGet(String name, String value);
+
+// отправить значение по имени компонента на get-топик (MQTT)
+// - значение будет прочитано в билдере
+// - имена можно передать списком через запятую
+// - нельзя вызывать внутри билдера
 void sendGet(String name);
 
 // ============== MANUAL BUILD ==============
-void onManual(f);                                   // подключить обработчик запроса при ручном соединении. Функция вида void f(String& s, GHconn_t conn, bool broadcast)
-void parse(char* url, GHconn_t conn);               // парсить команду вида PREFIX/ID/HUB_ID/CMD/NAME=VALUE, указать тип подключения
-void parse(char* url, char* var, GHconn_t conn);    // парсить команду вида PREFIX/ID/HUB_ID/CMD/NAME, value отдельно, указать тип подключения
+// подключить обработчик запроса при ручном соединении
+// Функция вида void f(String& s, GHconn_t conn, bool broadcast)
+void onManual(f);                                   
 
-// установить размер буфера строки для сборки интерфейса в режиме MANUAL
-// 0 - интерфейс будет собран и отправлен цельной строкой, иначе пакет будет отправляться частями размером с буфер
+// парсить команду вида PREFIX/ID/HUB_ID/CMD/NAME=VALUE, указать тип подключения
+void parse(char* url, GHconn_t conn);
+
+// парсить команду вида PREFIX/ID/HUB_ID/CMD/NAME, value отдельно, указать тип подключения
+void parse(char* url, char* var, GHconn_t conn);
+
+// установить размер буфера строки для сборки панели управления в режиме MANUAL (умолч. 0)
+// 0 - пакет будет собран и отправлен цельной строкой, иначе пакет будет отправляться частями размером с буфер
 void setBufferSize(uint16_t size);
 ```
 </details>
 
-## Конструктор
+## Компоненты
 <details>
-<summary>Условные обозначения</summary>
+<summary>Общие параметры и особенности</summary>
 
+### Типы данных
 - `String` - для краткости под этим типом подразумевается `String`. По умолчанию может иметь значение пустой строки - `""`
     - `func("текст в кавычках");`  - строки const char*
+    - `String s; func(s);`         - String-строки, объявленные выше
+    - `func(String(123) + 456);`   - String-строки, объявленные внутри (не рекомендуется, но иногда удобно)
     - `func(F("строка в flash"));` - строки, сохранённые в Flash памяти через F() - `F("строка")`
-    - `String s; func(s);`         - String строки, объявленные выше
-    - `func(String(123) + 456);`   - String строки, объявленные внутри (не рекомендуется)
-- `FSTR` - для краткости под этим типом подразумевается `const __FlashStringHelper*` - строки, сохранённые в Flash памяти. Вызов: `func(F("F-строка"));`. Так как это указатель, по умолчанию может иметь значение `0` или `nullptr`
-- `ИМЯ` - уникальное имя компонента. Строка в любом виде (оптимальнее всего - `F("строка")`)
-- `НАЗВАНИЕ` - название блока (подпись). Строка в любом виде (оптимальнее всего - `F("строка")`). Чтобы полностью убрать название, нужно передать константу `GH_NO_LABEL`
-- `ЦВЕТ` - цвет компонента типа `uint32_t` или `GHcolor`. Можно передать цвет из стандартного списка цветов `GH_RED`, `GH_BLUE`... (см. ниже)
-- `void* var` - переменная *любого типа*, переданная в функцию по адресу. Компоненты сами изменяют значения переменных при действиях с приложения. Если автоматическое изменение не нужно - передай `0` вместо адреса
-- `ТИП` - тип "подключенной" в предыдущем аргументе переменной. Смотри типы `GHdata_t` ниже. Если переменная не передана (передан `0`), тип можно указать `GH_NULL`
+    - `func(FPSTR(pgm_str));` - здесь `pgm_str` - строка, сохранённая в `PROGMEM`
+- `FSTR` - для краткости под этим типом подразумевается `const __FlashStringHelper*` - строки, сохранённые в Flash памяти. Так как это указатель, по умолчанию может иметь значение `0` или `nullptr`
+    - `func(F("F-строка"));`  - строки, сохранённые в Flash памяти через F() - `F("строка")`
+    - `func(FPSTR(pgm_str));` - здесь `pgm_str` - строка, сохранённая в `PROGMEM`
 
-> Разница между функциями с `FSTR` и `String` - использование F-строк в функции компонента приводит к вызову более оптимального с точки зрения использования оперативной памяти варианта функции компонента
+> Разница между `FSTR` и `String` - почти у всех функций компонентов есть два варианта - с FSTR и String строками, вариант с FSTR более быстрый и эффективный с точки зрения памяти. При использовании FSTR-строк во всех аргументах компилятор выбирает FSTR-функцию
+
+### Параметры
+- `name` - уникальное имя, по которому библиотека может обратиться к компоненту. Может генерироваться автоматически или задаваться вручную, для установки вручную предусмотрена функция компонента, оканчивающаяся на `_`, например `Button_("имя")`. Задавать имя вручную нужно в случаях, когда на компонент будут отправляться обновления дальше в программе или он будет читаться/устанавливаться из системы умного дома. Если задать имя пустой строкой - оно будет сгенерировано автоматически, как при вызове функции компонента без `_` на конце
+    - Требования к заданному имени: *только английские буквы, цифры и знак подчёркивания. Не должно начинаться с подчёркивания*
+- `label` - подпись компонента. Если оставить пустую строку (как по умолч.) - подпись будет установлена как название типа компонента. Чтобы полностью убрать подпись - вместо строки нужно передать константу `GH_NO_LABEL`
+- `color` - цвет компонента. Может задаваться разными способами:
+    - 24-бит RGB, например `0xff0000`
+    - Переменная типа `GHcolor`
+    - Константа цвета библиотеки: `GH_RED`, `GH_ORANGE`, `GH_YELLOW`, `GH_GREEN`, `GH_MINT`, `GH_AQUA`, `GH_BLUE`, `GH_VIOLET`, `GH_PINK`
+    - Цвет темы по умолчанию: `GH_DEFAULT`
+- `тип* var` - адрес подключаемой переменной, например `(&myVar)`. Тип переменной должен соответствовать указанному в функции
+    - Если подключение переменной не нужно - передай `0` вместо адреса
+    - При подключении члена массива оператор `&` не нужен, например `(myArr[1])`
+    - Если тип void (`void* var`) - подключить можно переменную любого типа из поддерживаемых (см. `GHdata_t` ниже)
+- `GHdata_t type` - тип подключенной `void*` переменной:
+    - `GH_NULL`     - переменная не подключена
+    - `GH_STR`      - String
+    - `GH_CSTR`     - char[]
+    - `GH_BOOL`     - bool
+    - `GH_INT8`     - int8_t
+    - `GH_UINT8`    - uint8_t
+    - `GH_INT16`    - int16_t
+    - `GH_UINT16`   - uint16_t
+    - `GH_INT32`    - int32_t
+    - `GH_UINT32`   - uint32_t
+    - `GH_FLOAT`    - float
+    - `GH_DOUBLE`   - double
 </details>
 
 <details>
-<summary>Компоненты</summary>
+<summary>Оформление и навигация</summary>
 
 ```cpp
 // ========================== ВИДЖЕТ ==========================
 void BeginWidgets();            // начать строку виджетов
-void BeginWidgets(int высота);  // + указать минимальную высоту в px
+void BeginWidgets(int height);  // height - минимальная высота в px
 void EndWidgets();              // завершить строку виджетов
-void WidgetSize(int ширина);    // ширина следующего виджета
+void WidgetSize(int width);     // width - ширина следующего виджета в %
 
 // ======================== ОФОРМЛЕНИЕ ========================
 void Space();                   // пустое место (в режиме виджетов - пустой виджет)
-void Space(int высота);         // + настройка высоты в px
+void Space(int height);         // height - высота в px
 
-void Title(FSTR label);         // заголовок
-void Title(String label);       // заголовок
+void Title(String text);        // заголовок (автоматически завершает строку виджетов)
 
-// ===================== ПАССИВНЫЙ ТЕКСТ ======================
-// крупный цветной текст
-void Label(ИМЯ, String текст, НАЗВАНИЕ, ЦВЕТ, int размер);
-void Label(FSTR name, String value = "", FSTR label = 0, uint32_t color = GH_DEFAULT, int size = 40);
-void Label(String name, String value = "", String label = "", uint32_t color = GH_DEFAULT, int size = 40);
+// ======================== НАВИГАЦИЯ =========================
+// вкладки
+// text - передать список пунктов через запятую без пробелов
+// var - переменная, получит значение номера вкладки начиная с 0
+bool Tabs(uint8_t* var, FSTR text, FSTR label = 0);
+bool Tabs(uint8_t* var, String text, String label = "");
+bool Tabs_(FSTR name, uint8_t* var, FSTR text, FSTR label = 0);
+bool Tabs_(String name, uint8_t* var, String text, String label = "");
 
-// дисплей. Для переноса строк используй символ '\n'
-void Display(ИМЯ, String текст, НАЗВАНИЕ, ЦВЕТ, int строк, int размер);
-void Display(FSTR name, FSTR value = 0, FSTR label = 0, uint32_t color = GH_DEFAULT, int rows = 2, int size = 40);
-void Display(String name, String value = "", String label = "", uint32_t color = GH_DEFAULT, int rows = 2, int size = 40);
-
-// блок для HTML кода
-void HTML(ИМЯ, String текст, НАЗВАНИЕ);
-void HTML(FSTR name, FSTR value = 0, FSTR label = 0);
-void HTML(String name, String value = "", String label = "");
-
-// ========================== SCRIPT ===========================
-// JavaScript код, будет исполнен в eval()
-void JS(FSTR value = 0);
-void JS(String value = "");
-
-// ============================ LOG =============================
-// вывод лога
-void Log(ИМЯ, GHlog* log, НАЗВАНИЕ);
-void Log(FSTR name, GHlog* log, FSTR label = 0);
-void Log(String name, GHlog* log, String label = "");
-
-// ========================= ИНДИКАЦИЯ ==========================
-// светодиод
-void LED(ИМЯ, bool value, НАЗВАНИЕ, String иконка);
-void LED(FSTR name, bool value = 0, FSTR label = 0, FSTR icon = 0);
-void LED(String name, bool value = 0, String label = "", String icon = "");
-
-// индикаторная шкала
-// здесь текст - будет выведен после значения (например "°C")
-void Gauge(ИМЯ, float value, String текст, НАЗВАНИЕ, минимум, максимум, шаг, ЦВЕТ);
-void Gauge(FSTR name, float value = 0, FSTR text = 0, FSTR label = 0, float minv = 0, float maxv = 100, float step = 1, uint32_t color = GH_DEFAULT);
-void Gauge(String name, float value = 0, String text = "", String label = "", float minv = 0, float maxv = 100, float step = 1, uint32_t color = GH_DEFAULT);
-
-// ======================== ВКЛАДКИ ==========================
-// вкладки, передать список пунктов через запятую
-bool Tabs(ИМЯ, uint8_t* var, String список, НАЗВАНИЕ);
-bool Tabs(FSTR name, uint8_t* var, FSTR text, FSTR label = 0);
-bool Tabs(String name, uint8_t* var, String text, String label = "");
-
-// ========================== МЕНЮ ============================
-// выпадающее меню устройства, передать список пунктов через запятую
+// выпадающее меню устройства, передать список пунктов через запятую без пробелов
 // номер текущего пункта хранится в переменной menu - член класса GyverHub
-bool Menu(String список);
-
-// ========================== КНОПКИ ==========================
-// кнопка с текстом
-bool Button(ИМЯ, bool* var, НАЗВАНИЕ, ЦВЕТ, int размер_текста);
-bool Button(FSTR name, bool* var = 0, FSTR label = 0, uint32_t color = GH_DEFAULT, int size = 22);
-bool Button(String name, bool* var = 0, String label = "", uint32_t color = GH_DEFAULT, int size = 22);
-
-// кнопка с иконкой
-bool ButtonIcon(ИМЯ, bool* var, НАЗВАНИЕ, ЦВЕТ, int размер_текста);
-bool ButtonIcon(FSTR name, bool* var = 0, FSTR label = 0, uint32_t color = GH_DEFAULT, int size = 50);
-bool ButtonIcon(String name, bool* var = 0, String label = "", uint32_t color = GH_DEFAULT, int size = 50);
-
-// =========================== ВВОД ===========================
-// ввод любых данных
-bool Input(ИМЯ, void* var, ТИП, НАЗВАНИЕ, int макс_символов, ЦВЕТ);
-bool Input(FSTR name, void* var = 0, GHdata_t type = GH_NULL, FSTR label = 0, int maxv = 0, uint32_t color = GH_DEFAULT);
-bool Input(String name, void* var = 0, GHdata_t type = GH_NULL, String label = "", int maxv = 0, uint32_t color = GH_DEFAULT);
-
-// пароль
-bool Pass(ИМЯ, void* var, ТИП, НАЗВАНИЕ, int макс_символов, ЦВЕТ);
-bool Pass(FSTR name, void* var = 0, GHdata_t type = GH_NULL, FSTR label = 0, int maxv = 0, uint32_t color = GH_DEFAULT);
-bool Pass(String name, void* var = 0, GHdata_t type = GH_NULL, String label = "", int maxv = 0, uint32_t color = GH_DEFAULT);
-
-// слайдер
-bool Slider(ИМЯ, void* var, ТИП, НАЗВАНИЕ, минимум, максимум, шаг, ЦВЕТ);
-bool Slider(FSTR name, void* var = 0, GHdata_t type = GH_NULL, FSTR label = 0, float minv = 0, float maxv = 100, float step = 1, uint32_t color = GH_DEFAULT);
-bool Slider(String name, void* var = 0, GHdata_t type = GH_NULL, String label = "", float minv = 0, float maxv = 100, float step = 1, uint32_t color = GH_DEFAULT);
-
-// спиннер
-bool Spinner(ИМЯ, void* var, ТИП, НАЗВАНИЕ, минимум, максимум, шаг, ЦВЕТ);
-bool Spinner(FSTR name, void* var = 0, GHdata_t type = GH_NULL, FSTR label = 0, float minv = 0, float maxv = 100, float step = 1, uint32_t color = GH_DEFAULT);
-bool Spinner(String name, void* var = 0, GHdata_t type = GH_NULL, String label = "", float minv = 0, float maxv = 100, float step = 1, uint32_t color = GH_DEFAULT);
-
-// джойстик
-bool Joystick(ИМЯ, GHpos* pos, bool авто_центр, bool экспонента, НАЗВАНИЕ, ЦВЕТ);
-bool Joystick(FSTR name, GHpos* pos, bool autoc = 1, bool exp = 0, FSTR label = 0, uint32_t color = GH_DEFAULT);
-bool Joystick(String name, GHpos* pos, bool autoc = 1, bool exp = 0, String label = "", uint32_t color = GH_DEFAULT);
-
-// всплывающее окно ввода
-// для активации отправь sendUpdate() с именем и пустой строкой или новым текстом для окна
-bool Prompt(FSTR name, void* var, ТИП, НАЗВАНИЕ);
-bool Prompt(FSTR name, void* var = 0, GHdata_t type = GH_NULL, FSTR label = 0);
-bool Prompt(String name, void* var = 0, GHdata_t type = GH_NULL, String label = "");
-
-// ======================== ВЫКЛЮЧАТЕЛИ ========================
-// выключатель
-bool Switch(ИМЯ, bool* var, НАЗВАНИЕ, ЦВЕТ);
-bool Switch(FSTR name, bool* var = 0, FSTR label = 0, uint32_t color = GH_DEFAULT);
-bool Switch(String name, bool* var = 0, String label = "", uint32_t color = GH_DEFAULT);
-
-// выключатель-иконка
-bool SwitchIcon(ИМЯ, bool* var, НАЗВАНИЕ, String текст, ЦВЕТ);
-bool SwitchIcon(FSTR name, bool* var = 0, FSTR label = 0, FSTR text = 0, uint32_t color = GH_DEFAULT);
-bool SwitchIcon(String name, bool* var = 0, String label = "", String text = "", uint32_t color = GH_DEFAULT);
-
-// выключатель-текст
-bool SwitchText(ИМЯ, bool* var, НАЗВАНИЕ, String текст, ЦВЕТ);
-bool SwitchText(FSTR name, bool* var = 0, FSTR label = 0, FSTR text = 0, uint32_t color = GH_DEFAULT);
-bool SwitchText(String name, bool* var = 0, String label = "", String text = "", uint32_t color = GH_DEFAULT);
-
-// всплывающее окно с кнопками ОК и ОТМЕНА
-// для активации отправь sendUpdate() с именем и пустой строкой или новым текстом для окна
-bool Confirm(ИМЯ, bool* var, НАЗВАНИЕ);
-bool Confirm(FSTR name, bool* var = 0, FSTR label = 0);
-bool Confirm(String name, bool* var = 0, String label = "");
-
-// =========================== ВРЕМЯ ===========================
-// подключается переменная, хранящая unix-время
-// ввод даты
-bool Date(ИМЯ, uint32_t* var, НАЗВАНИЕ, ЦВЕТ);
-bool Date(FSTR name, uint32_t* var, FSTR label = 0, uint32_t color = GH_DEFAULT);
-bool Date(String name, uint32_t* var, String label = "", uint32_t color = GH_DEFAULT);
-
-// ввод времени
-bool Time(ИМЯ, uint32_t* var, НАЗВАНИЕ, ЦВЕТ);
-bool Time(FSTR name, uint32_t* var, FSTR label = 0, uint32_t color = GH_DEFAULT);
-bool Time(String name, uint32_t* vavarlue, String label = "", uint32_t color = GH_DEFAULT);
-
-// ввод даты и времени
-bool DateTime(ИМЯ, uint32_t* var, НАЗВАНИЕ, ЦВЕТ);
-bool DateTime(FSTR name, uint32_t* var, FSTR label = 0, uint32_t color = GH_DEFAULT);
-bool DateTime(String name, uint32_t* var, String label = "", uint32_t color = GH_DEFAULT);
-
-// =========================== ВЫБОР ===========================
-// выбор, передать список пунктов через запятую
-bool Select(ИМЯ, uint8_t* var, String список, НАЗВАНИЕ, ЦВЕТ);
-bool Select(FSTR name, uint8_t* var, FSTR text, FSTR label = 0, uint32_t color = GH_DEFAULT);
-bool Select(String name, uint8_t* var, String text, String label = "", uint32_t color = GH_DEFAULT);
-
-// флаги, передать список пунктов через запятую
-bool Flags(ИМЯ, GHflags* var, String текст, НАЗВАНИЕ, ЦВЕТ);
-bool Flags(FSTR name, GHflags* var = 0, FSTR text = 0, FSTR label = 0, uint32_t color = GH_DEFAULT);
-bool Flags(String name, GHflags* var = 0, String text = "", String label = "", uint32_t color = GH_DEFAULT);
-
-// цвет
-bool Color(ИМЯ, GHcolor* var, НАЗВАНИЕ);
-bool Color(FSTR name, GHcolor* var = 0, FSTR label = 0);
-bool Color(String name, GHcolor* var = 0, String label = "");
-
-// ========================== CANVAS ===========================
-// размеры холста по умолч. 400x300px
-// пустой холст
-bool Canvas(ИМЯ, ШИРИНА, ВЫСОТА, GHcanvas* cv, GHpos* pos, НАЗВАНИЕ);
-bool Canvas(FSTR name, int width = 400, int height = 300, GHcanvas* cv = 0, GHpos* pos = 0, FSTR label = 0);
-bool Canvas(String name, int width = 400, int height = 300, GHcanvas* cv = 0, GHpos* pos = 0, String label = "");
-
-// начать холст с рисунком
-bool BeginCanvas(ИМЯ, ШИРИНА, ВЫСОТА, GHcanvas* cv, GHpos* pos, НАЗВАНИЕ);
-bool BeginCanvas(FSTR name, int width = 400, int height = 300, GHcanvas* cv = 0, GHpos* pos = 0, FSTR label = 0);
-bool BeginCanvas(String name, int width = 400, int height = 300, GHcanvas* cv = 0, GHpos* pos = 0, String label = "");
-
-// закончить холст с рисунком
-void EndCanvas();
-
-// =========================== DUMMY ===========================
-// пустой компонент, не отображается в интерфейсе
-// может быть опрошен и установлен через MQTT и прямые запросы API
-bool Dummy(ИМЯ, void* var, ТИП);
-bool Dummy(FSTR name, void* var = 0, GHdata_t type = GH_NULL);
-bool Dummy(String name, void* var = 0, GHdata_t type = GH_NULL);
+bool Menu(String text);
 ```
 </details>
 
 <details>
-<summary>Цвет</summary>
+<summary>Текст</summary>
 
 ```cpp
-GH_RED      // 0xcb2839
-GH_ORANGE   // 0xd55f30
-GH_YELLOW   // 0xd69d27
-GH_GREEN    // 0x37A93C
-GH_MINT     // 0x25b18f
-GH_AQUA     // 0x2ba1cd
-GH_BLUE     // 0x297bcd
-GH_VIOLET   // 0x825ae7
-GH_PINK     // 0xc8589a
+// крупный цветной текст
+// size - размер шрифта в px
+void Label(String value = "", FSTR label = 0, uint32_t color = GH_DEFAULT, int size = 40);
+void Label(String value = "", String label = "", uint32_t color = GH_DEFAULT, int size = 40);
+void Label_(FSTR name, String value = "", FSTR label = 0, uint32_t color = GH_DEFAULT, int size = 40);
+void Label_(String name, String value = "", String label = "", uint32_t color = GH_DEFAULT, int size = 40);
+
+// дисплей
+// Для переноса строк используй символ '\n'
+// rows - количество строк
+// size - размер шрифта в px
+void Display(FSTR value = 0, FSTR label = 0, uint32_t color = GH_DEFAULT, int rows = 2, int size = 40);
+void Display(String value = "", String label = "", uint32_t color = GH_DEFAULT, int rows = 2, int size = 40);
+void Display_(FSTR name, FSTR value = 0, FSTR label = 0, uint32_t color = GH_DEFAULT, int rows = 2, int size = 40);
+void Display_(String name, String value = "", String label = "", uint32_t color = GH_DEFAULT, int rows = 2, int size = 40);
+```
+</details>
+
+<details>
+<summary>Индикация</summary>
+
+```cpp
+// светодиод
+// value - состояние, 0 выкл, 1 вкл
+// icon - иконка Font Awesome строкой, например F("") (ссылка на иконки выше)
+void LED(bool value = 0, FSTR label = 0, FSTR icon = 0);
+void LED(bool value = 0, String label = "", String icon = "");
+void LED_(FSTR name, bool value = 0, FSTR label = 0, FSTR icon = 0);
+void LED_(String name, bool value = 0, String label = "", String icon = "");
+
+// индикаторная шкала
+// text - текст после значения (например "°C")
+// minv - минимальное значение
+// maxv - максимальное значение
+// step - шаг
+void Gauge(float value = 0, FSTR text = 0, FSTR label = 0, float minv = 0, float maxv = 100, float step = 1, uint32_t color = GH_DEFAULT);
+void Gauge(float value = 0, String text = "", String label = "", float minv = 0, float maxv = 100, float step = 1, uint32_t color = GH_DEFAULT);
+void Gauge_(FSTR name, float value = 0, FSTR text = 0, FSTR label = 0, float minv = 0, float maxv = 100, float step = 1, uint32_t color = GH_DEFAULT);
+void Gauge_(String name, float value = 0, String text = "", String label = "", float minv = 0, float maxv = 100, float step = 1, uint32_t color = GH_DEFAULT);
+```
+</details>
+
+<details>
+<summary>Кнопки</summary>
+
+```cpp
+// кнопка с текстом
+// var - переменная, будет true пока кнопка удерживается
+// size - размер шрифта, px
+bool Button(bool* var = 0, FSTR text = 0, uint32_t color = GH_DEFAULT, int size = 22);
+bool Button(bool* var = 0, String text = "", uint32_t color = GH_DEFAULT, int size = 22);
+bool Button_(FSTR name, bool* var = 0, FSTR text = 0, uint32_t color = GH_DEFAULT, int size = 22);
+bool Button_(String name, bool* var = 0, String text = "", uint32_t color = GH_DEFAULT, int size = 22);
+
+// кнопка с иконкой
+bool ButtonIcon(bool* var = 0, FSTR icon = 0, uint32_t color = GH_DEFAULT, int size = 50);
+bool ButtonIcon(bool* var = 0, String icon = "", uint32_t color = GH_DEFAULT, int size = 50);
+bool ButtonIcon_(FSTR name, bool* var = 0, FSTR icon = 0, uint32_t color = GH_DEFAULT, int size = 50);
+bool ButtonIcon_(String name, bool* var = 0, String icon = "", uint32_t color = GH_DEFAULT, int size = 50);
+
+// примечание: кнопки выглядят по разному в режиме виджетов и без него!
+```
+</details>
+
+<details>
+<summary>Поле ввода/пароль</summary>
+
+```cpp
+// ввод любых данных
+// max - макс. кол-во символов, 0 - лимит отключен
+// regex - регулярное выражение, текст не отправится если не соответствует
+bool Input(void* var = 0, GHdata_t type = GH_NULL, FSTR label = 0, int max = 0, FSTR regex = 0, uint32_t color = GH_DEFAULT);
+bool Input(void* var = 0, GHdata_t type = GH_NULL, String label = "", int max = 0, String regex = "", uint32_t color = GH_DEFAULT);
+bool Input_(FSTR name, void* var = 0, GHdata_t type = GH_NULL, FSTR label = 0, int max = 0, FSTR regex = 0, uint32_t color = GH_DEFAULT);
+bool Input_(String name, void* var = 0, GHdata_t type = GH_NULL, String label = "", int max = 0, String regex = "", uint32_t color = GH_DEFAULT);
+
+// RegEx
+// backslash экранируем! '\\'
+// Примеры: "^abc" - текст начинается с abc, "def$" - заканчивается на def, "^\\d{4}$" - содержит только 4 цифры
+// "^\\d{5,10}$" - содержит от 5 до 10 цифр, "^\\d{,5}$" - не более 5 цифр
+// константы: GH_NUMBERS (только цифры), GH_LETTERS (только буквы), GH_LETTERS_S (маленькие буквы), GH_LETTERS_C (большие буквы)
+// дока http://htmlbook.ru/html/input/pattern
+
+// пароль
+bool Pass(void* var = 0, GHdata_t type = GH_NULL, FSTR label = 0, int max = 0, uint32_t color = GH_DEFAULT);
+bool Pass(void* var = 0, GHdata_t type = GH_NULL, String label = "", int max = 0, uint32_t color = GH_DEFAULT);
+bool Pass_(FSTR name, void* var = 0, GHdata_t type = GH_NULL, FSTR label = 0, int max = 0, uint32_t color = GH_DEFAULT);
+bool Pass_(String name, void* var = 0, GHdata_t type = GH_NULL, String label = "", int max = 0, uint32_t color = GH_DEFAULT);
+```
+</details>
+
+<details>
+<summary>Слайдер/спиннер/джойстик</summary>
+
+```cpp
+// слайдер
+// minv - минимальное значение
+// maxv - максимальное значение
+// step - шаг
+bool Slider(void* var = 0, GHdata_t type = GH_NULL, FSTR label = 0, float minv = 0, float maxv = 100, float step = 1, uint32_t color = GH_DEFAULT);
+bool Slider(void* var = 0, GHdata_t type = GH_NULL, String label = "", float minv = 0, float maxv = 100, float step = 1, uint32_t color = GH_DEFAULT);
+bool Slider_(FSTR name, void* var = 0, GHdata_t type = GH_NULL, FSTR label = 0, float minv = 0, float maxv = 100, float step = 1, uint32_t color = GH_DEFAULT);
+bool Slider_(String name, void* var = 0, GHdata_t type = GH_NULL, String label = "", float minv = 0, float maxv = 100, float step = 1, uint32_t color = GH_DEFAULT);
+
+// спиннер
+// minv - минимальное значение
+// maxv - максимальное значение
+// step - шаг
+bool Spinner(void* var = 0, GHdata_t type = GH_NULL, FSTR label = 0, float minv = 0, float maxv = 100, float step = 1, uint32_t color = GH_DEFAULT);
+bool Spinner(void* var = 0, GHdata_t type = GH_NULL, String label = "", float minv = 0, float maxv = 100, float step = 1, uint32_t color = GH_DEFAULT);
+bool Spinner_(FSTR name, void* var = 0, GHdata_t type = GH_NULL, FSTR label = 0, float minv = 0, float maxv = 100, float step = 1, uint32_t color = GH_DEFAULT);
+bool Spinner_(String name, void* var = 0, GHdata_t type = GH_NULL, String label = "", float minv = 0, float maxv = 100, float step = 1, uint32_t color = GH_DEFAULT);
+
+// джойстик
+// autoc - автоматический возврат в центр
+// exp - обработка позиции по экспоненте (менее чувствительно при малых отклонениях)
+bool Joystick(GHpos* pos, bool autoc = 1, bool exp = 0, FSTR label = 0, uint32_t color = GH_DEFAULT);
+bool Joystick(GHpos* pos, bool autoc = 1, bool exp = 0, String label = "", uint32_t color = GH_DEFAULT);
+bool Joystick_(FSTR name, GHpos* pos, bool autoc = 1, bool exp = 0, FSTR label = 0, uint32_t color = GH_DEFAULT);
+bool Joystick_(String name, GHpos* pos, bool autoc = 1, bool exp = 0, String label = "", uint32_t color = GH_DEFAULT);
+```
+</details>
+
+<details>
+<summary>Выключатели</summary>
+
+```cpp
+// выключатель
+bool Switch(bool* var = 0, FSTR label = 0, uint32_t color = GH_DEFAULT);
+bool Switch(bool* var = 0, String label = "", uint32_t color = GH_DEFAULT);
+bool Switch_(FSTR name, bool* var = 0, FSTR label = 0, uint32_t color = GH_DEFAULT);
+bool Switch_(String name, bool* var = 0, String label = "", uint32_t color = GH_DEFAULT);
+
+// выключатель-иконка
+bool SwitchIcon(bool* var = 0, FSTR label = 0, FSTR icon = 0, uint32_t color = GH_DEFAULT);
+bool SwitchIcon(bool* var = 0, String label = "", String icon = "", uint32_t color = GH_DEFAULT);
+bool SwitchIcon_(FSTR name, bool* var = 0, FSTR label = 0, FSTR icon = 0, uint32_t color = GH_DEFAULT);
+bool SwitchIcon_(String name, bool* var = 0, String label = "", String icon = "", uint32_t color = GH_DEFAULT);
+
+// выключатель-текст
+bool SwitchText(bool* var = 0, FSTR label = 0, FSTR text = 0, uint32_t color = GH_DEFAULT);
+bool SwitchText(bool* var = 0, String label = "", String text = "", uint32_t color = GH_DEFAULT);
+bool SwitchText_(FSTR name, bool* var = 0, FSTR label = 0, FSTR text = 0, uint32_t color = GH_DEFAULT);
+bool SwitchText_(String name, bool* var = 0, String label = "", String text = "", uint32_t color = GH_DEFAULT);
+```
+</details>
+
+<details>
+<summary>Дата/время</summary>
+
+```cpp
+// подключается 32-бит переменная, хранящая unix-время
+// может подключаться объект класса Stamp для удобства работы с временем
+
+// ввод даты
+bool Date(uint32_t* var, FSTR label = 0, uint32_t color = GH_DEFAULT);
+bool Date(uint32_t* var, String label = "", uint32_t color = GH_DEFAULT);
+bool Date_(FSTR name, uint32_t* var, FSTR label = 0, uint32_t color = GH_DEFAULT);
+bool Date_(String name, uint32_t* var, String label = "", uint32_t color = GH_DEFAULT);
+
+// ввод времени
+bool Time(uint32_t* var, FSTR label = 0, uint32_t color = GH_DEFAULT);
+bool Time(uint32_t* var, String label = "", uint32_t color = GH_DEFAULT);
+bool Time_(FSTR name, uint32_t* var, FSTR label = 0, uint32_t color = GH_DEFAULT);
+bool Time_(String name, uint32_t* var, String label = "", uint32_t color = GH_DEFAULT);
+
+// ввод даты и времени
+bool DateTime(uint32_t* var, FSTR label = 0, uint32_t color = GH_DEFAULT);
+bool DateTime(uint32_t* var, String label = "", uint32_t color = GH_DEFAULT);
+bool DateTime_(FSTR name, uint32_t* var, FSTR label = 0, uint32_t color = GH_DEFAULT);
+bool DateTime_(String name, uint32_t* var, String label = "", uint32_t color = GH_DEFAULT);
+```
+</details>
+
+<details>
+<summary>Выбор/цвет</summary>
+
+```cpp
+// выпадающий список
+// text - передать список пунктов через запятую без пробелов
+bool Select(uint8_t* var, FSTR text, FSTR label = 0, uint32_t color = GH_DEFAULT);
+bool Select(uint8_t* var, String text, String label = "", uint32_t color = GH_DEFAULT);
+bool Select_(FSTR name, uint8_t* var, FSTR text, FSTR label = 0, uint32_t color = GH_DEFAULT);
+bool Select_(String name, uint8_t* var, String text, String label = "", uint32_t color = GH_DEFAULT);
+
+// флаги
+// text - передать список пунктов через запятую без пробелов
+bool Flags(GHflags* var = 0, FSTR text = 0, FSTR label = 0, uint32_t color = GH_DEFAULT);
+bool Flags(GHflags* var = 0, String text = "", String label = "", uint32_t color = GH_DEFAULT);
+bool Flags_(FSTR name, GHflags* var = 0, FSTR text = 0, FSTR label = 0, uint32_t color = GH_DEFAULT);
+bool Flags_(String name, GHflags* var = 0, String text = "", String label = "", uint32_t color = GH_DEFAULT);
+
+// цвет
+bool Color(GHcolor* var = 0, FSTR label = 0);
+bool Color(GHcolor* var = 0, String label = "");
+bool Color_(FSTR name, GHcolor* var = 0, FSTR label = 0);
+bool Color_(String name, GHcolor* var = 0, String label = "");
+```
+</details>
+
+<details>
+<summary>Всплывающие окна</summary>
+
+```cpp
+// всплывающее окно ввода
+// для активации отправь sendUpdate() с именем компонента и пустой строкой или новым текстом для окна
+bool Prompt(void* var = 0, GHdata_t type = GH_NULL, FSTR label = 0);
+bool Prompt(void* var = 0, GHdata_t type = GH_NULL, String label = "");
+bool Prompt_(FSTR name, void* var = 0, GHdata_t type = GH_NULL, FSTR label = 0);
+bool Prompt_(String name, void* var = 0, GHdata_t type = GH_NULL, String label = "");
+
+// всплывающее окно с кнопками ОК и ОТМЕНА
+// для активации отправь sendUpdate() с именем и пустой строкой или новым текстом для окна
+bool Confirm(bool* var = 0, FSTR label = 0);
+bool Confirm(bool* var = 0, String label = "");
+bool Confirm_(FSTR name, bool* var = 0, FSTR label = 0);
+bool Confirm_(String name, bool* var = 0, String label = "");
+```
+</details>
+
+<details>
+<summary>Холст</summary>
+
+```cpp
+// пустой холст
+// width - ширина, px
+// height - высота, px
+// pos - обработчик кликов
+bool Canvas(int width = 400, int height = 300, GHcanvas* cv = 0, GHpos* pos = 0, FSTR label = 0);
+bool Canvas(int width = 400, int height = 300, GHcanvas* cv = 0, GHpos* pos = 0, String label = "");
+bool Canvas_(FSTR name, int width = 400, int height = 300, GHcanvas* cv = 0, GHpos* pos = 0, FSTR label = 0);
+bool Canvas_(String name, int width = 400, int height = 300, GHcanvas* cv = 0, GHpos* pos = 0, String label = "");
+
+// начать холст с рисунком
+// width - ширина, px
+// height - высота, px
+// pos - обработчик кликов
+bool BeginCanvas(int width = 400, int height = 300, GHcanvas* cv = 0, GHpos* pos = 0, FSTR label = 0);
+bool BeginCanvas(int width = 400, int height = 300, GHcanvas* cv = 0, GHpos* pos = 0, String label = "");
+bool BeginCanvas_(FSTR name, int width = 400, int height = 300, GHcanvas* cv = 0, GHpos* pos = 0, FSTR label = 0);
+bool BeginCanvas_(String name, int width = 400, int height = 300, GHcanvas* cv = 0, GHpos* pos = 0, String label = "");
+
+// закончить холст с рисунком
+void EndCanvas();
+```
+</details>
+
+<details>
+<summary>Лог</summary>
+
+```cpp
+void Log(GHlog* log, FSTR label = 0);
+void Log(GHlog* log, String label = "");
+void Log_(FSTR name, GHlog* log, FSTR label = 0);
+void Log_(String name, GHlog* log, String label = "");
+```
+</details>
+
+<details>
+<summary>Кастомный код</summary>
+
+```cpp
+// пустой компонент, не отображается в панели управления
+// может быть опрошен и установлен через MQTT и прямые запросы API
+bool Dummy(void* var = 0, GHdata_t type = GH_NULL);
+bool Dummy_(FSTR name, void* var = 0, GHdata_t type = GH_NULL);
+bool Dummy_(String name, void* var = 0, GHdata_t type = GH_NULL);
+
+// блок HTML кода
+void HTML(FSTR value = 0, FSTR label = 0);
+void HTML(String value = "", String label = "");
+void HTML_(FSTR name, FSTR value = 0, FSTR label = 0);
+void HTML_(String name, String value = "", String label = "");
+
+// JavaScript код, будет исполнен в eval()
+void JS(String text);
 ```
 </details>
 
@@ -811,7 +962,7 @@ GH_BUILD_NONE       // нет
 GH_BUILD_ACTION     // действие GHaction_t
 GH_BUILD_COUNT      // измерение размера пакета
 GH_BUILD_READ       // чтение значения по имени (get, update)
-GH_BUILD_UI         // сборка интерфейса для отправки
+GH_BUILD_UI         // сборка панели управления для отправки
 GH_BUILD_TG         // сборка для Telegram
 ```
 
@@ -871,6 +1022,11 @@ GH_MOD_CLICK    // разрешить клики
 GH_MOD_READ     // разрешить чтение
 GH_MOD_DELETE   // разрешить удаление файлов
 GH_MOD_RENAME   // разрешить переименование файлов
+
+GH_MOD_SERIAL   // разрешить Serial
+GH_MOD_BT       // разрешить Bluetooth
+GH_MOD_WS       // разрешить WebSocket
+GH_MOD_MQTT     // разрешить MQTT
 ```
 </details>
 
@@ -1007,7 +1163,7 @@ FSTR GHreadEvent(GHevent_t n);
 
 | CMD           | Ответ                                 | Описание          |
 |:--------------|:--------------------------------------|:------------------|
-| `focus`       | `{ui}`                                | Запрос интерфейса |
+| `focus`       | `{ui}`                                | Запрос ПУ         |
 | `ping`        | `{OK}`                                | Пинг              |
 | `unfocus`     |                                       | Закрыть           |
 | `info`        | `{info}`<br>`{ERR}`                   | Вкладка инфо      |
@@ -1035,5 +1191,12 @@ FSTR GHreadEvent(GHevent_t n);
 - `{print}` - печать в консоль
 - `{update}` - пакет обновлений
 - `{push}` - уведомление
+
+</details>
+
+<details>
+<summary>JSON-пакеты устройства</summary>
+
+Перед и после пакета должен быть символ переноса строки - `\n{}\n`. Это нужно для отправки пакетов частями (включение буфера в библиотеке, для использования меньшего объёма оперативной памяти).
 
 </details>
