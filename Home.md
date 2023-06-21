@@ -924,7 +924,22 @@ float valueFloat();     // значение как float
 ```
 </details>
 
-## Типы данных
+## Типы данных и константы
+<details>
+<summary>Цвет</summary>
+
+- `GH_RED`
+- `GH_ORANGE`
+- `GH_YELLOW`
+- `GH_GREEN`
+- `GH_MINT`
+- `GH_AQUA`
+- `GH_BLUE`
+- `GH_VIOLET`
+- `GH_PINK`
+- `GH_DEFAULT`
+</details>
+
 <details>
 <summary>GHdata_t (тип переменной)</summary>
 
