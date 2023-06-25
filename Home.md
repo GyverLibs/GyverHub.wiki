@@ -61,6 +61,10 @@
 #define GH_NO_OTA       // ОТА файлом с приложения
 #define GH_NO_OTA_URL   // ОТА по URL
 #define GH_NO_DNS       // DNS сервер (открытие AP при подключении)
+
+#define GH_NO_HTTP_UPLOAD     // загрузка по HTTP
+#define GH_NO_HTTP_DOWNLOAD   // скачивание по HTTP
+#define GH_NO_HTTP_OTA        // OTA по HTTP
 ```
 
 </details>
